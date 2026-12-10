@@ -57,7 +57,18 @@ HTMLActuator.prototype.addTile = function (tile) {
   // We can't use classlist because it somehow glitches when replacing classes
   var classes = ["tile", "tile-" + tile.value, positionClass];
 
-  if (tile.value > 2048) classes.push("tile-super");
+  var colorClass = this.colorClass(tile.value);
+  if (colorClass) {
+    classes.push(colorClass);
+  }
+
+  if (tile.value >= 10000) {
+    classes.push("tile-digits-5");
+  } else if (tile.value >= 1000) {
+    classes.push("tile-digits-4");
+  } else if (tile.value >= 100) {
+    classes.push("tile-digits-3");
+  }
 
   this.applyClasses(wrapper, classes);
 
@@ -92,6 +103,22 @@ HTMLActuator.prototype.addTile = function (tile) {
 
 HTMLActuator.prototype.applyClasses = function (element, classes) {
   element.setAttribute("class", classes.join(" "));
+};
+
+HTMLActuator.prototype.colorClass = function (value) {
+  if (value <= 2) return "tile-color-base";
+  if (value <= 7) return "tile-color-low";
+  if (!isPrime(value)) return "tile-color-composite";
+  if (value >= 2039) return "tile-color-win";
+
+  if (value < 16) return "tile-color-p1";
+  if (value < 32) return "tile-color-p2";
+  if (value < 64) return "tile-color-p3";
+  if (value < 128) return "tile-color-p4";
+  if (value < 256) return "tile-color-p5";
+  if (value < 512) return "tile-color-p6";
+  if (value < 1024) return "tile-color-p7";
+  return "tile-color-p8";
 };
 
 HTMLActuator.prototype.normalizePosition = function (position) {

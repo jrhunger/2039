@@ -312,71 +312,49 @@ hr {
     font-weight: bold;
     z-index: 10;
     font-size: 55px; }
-  .tile.tile-2 .tile-inner {
-    background: #eee4da;
-    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0), inset 0 0 0 1px rgba(255, 255, 255, 0); }
-  .tile.tile-4 .tile-inner {
-    background: #ede0c8;
-    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0), inset 0 0 0 1px rgba(255, 255, 255, 0); }
-  .tile.tile-8 .tile-inner {
+  .tile.tile-color-base .tile-inner {
+    background: var(--tile-bg);
+    color: var(--tile-text); }
+  .tile.tile-color-low .tile-inner {
+    background: var(--tile-low-bg);
+    color: var(--tile-text); }
+  .tile.tile-color-composite .tile-inner {
     color: #f9f6f2;
-    background: #f2b179; }
-  .tile.tile-16 .tile-inner {
+    background: var(--tile-composite-bg);
+    box-shadow: var(--tile-composite-shadow); }
+  .tile.tile-color-p1 .tile-inner {
     color: #f9f6f2;
-    background: #f59563; }
-  .tile.tile-32 .tile-inner {
+    background: var(--tile-p1-bg); }
+  .tile.tile-color-p2 .tile-inner {
     color: #f9f6f2;
-    background: #f67c5f; }
-  .tile.tile-64 .tile-inner {
+    background: var(--tile-p2-bg); }
+  .tile.tile-color-p3 .tile-inner {
     color: #f9f6f2;
-    background: #f65e3b; }
-  .tile.tile-128 .tile-inner {
+    background: var(--tile-p3-bg); }
+  .tile.tile-color-p4 .tile-inner {
     color: #f9f6f2;
-    background: #edcf72;
-    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.2381), inset 0 0 0 1px rgba(255, 255, 255, 0.14286);
-    font-size: 45px; }
-    @media screen and (max-width: 520px) {
-      .tile.tile-128 .tile-inner {
-        font-size: 25px; } }
-  .tile.tile-256 .tile-inner {
+    background: var(--tile-p4-bg);
+    box-shadow: var(--tile-p4-shadow); }
+  .tile.tile-color-p5 .tile-inner {
     color: #f9f6f2;
-    background: #edcc61;
-    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.31746), inset 0 0 0 1px rgba(255, 255, 255, 0.19048);
-    font-size: 45px; }
-    @media screen and (max-width: 520px) {
-      .tile.tile-256 .tile-inner {
-        font-size: 25px; } }
-  .tile.tile-512 .tile-inner {
+    background: var(--tile-p5-bg);
+    box-shadow: var(--tile-p5-shadow); }
+  .tile.tile-color-p6 .tile-inner {
     color: #f9f6f2;
-    background: #edc850;
-    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.39683), inset 0 0 0 1px rgba(255, 255, 255, 0.2381);
-    font-size: 45px; }
-    @media screen and (max-width: 520px) {
-      .tile.tile-512 .tile-inner {
-        font-size: 25px; } }
-  .tile.tile-1024 .tile-inner {
+    background: var(--tile-p6-bg);
+    box-shadow: var(--tile-p6-shadow); }
+  .tile.tile-color-p7 .tile-inner {
     color: #f9f6f2;
-    background: #edc53f;
-    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.47619), inset 0 0 0 1px rgba(255, 255, 255, 0.28571);
-    font-size: 35px; }
-    @media screen and (max-width: 520px) {
-      .tile.tile-1024 .tile-inner {
-        font-size: 15px; } }
-  .tile.tile-2048 .tile-inner {
+    background: var(--tile-p7-bg);
+    box-shadow: var(--tile-p7-shadow); }
+  .tile.tile-color-p8 .tile-inner {
     color: #f9f6f2;
-    background: #edc22e;
-    box-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.55556), inset 0 0 0 1px rgba(255, 255, 255, 0.33333);
-    font-size: 35px; }
-    @media screen and (max-width: 520px) {
-      .tile.tile-2048 .tile-inner {
-        font-size: 15px; } }
-  .tile.tile-super .tile-inner {
+    background: var(--tile-p8-bg);
+    box-shadow: var(--tile-p8-shadow); }
+  .tile.tile-color-win .tile-inner {
     color: #f9f6f2;
-    background: #3c3a32;
-    font-size: 30px; }
-    @media screen and (max-width: 520px) {
-      .tile.tile-super .tile-inner {
-        font-size: 10px; } }
+    background: var(--tile-win-bg);
+    box-shadow: var(--tile-win-shadow); }
 
 @-webkit-keyframes appear {
   0% {
@@ -725,9 +703,24 @@ hr {
   --message-bg: rgba(238, 228, 218, 0.5);
   --tile-bg: #eee4da;
   --tile-text: #776e65;
-  --tile-4-bg: #ede0c8;
-  --tile-super-bg: #3c3a32;
-  --tile-super-shadow: none; }
+  --tile-low-bg: #ede0c8;
+  --tile-composite-bg: #3c3a32;
+  --tile-composite-shadow: none;
+  --tile-p1-bg: #f2b179;
+  --tile-p2-bg: #f59563;
+  --tile-p3-bg: #f67c5f;
+  --tile-p4-bg: #edcf72;
+  --tile-p4-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.2381), inset 0 0 0 1px rgba(255, 255, 255, 0.14286);
+  --tile-p5-bg: #edcc61;
+  --tile-p5-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.31746), inset 0 0 0 1px rgba(255, 255, 255, 0.19048);
+  --tile-p6-bg: #edc850;
+  --tile-p6-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.39683), inset 0 0 0 1px rgba(255, 255, 255, 0.2381);
+  --tile-p7-bg: #edc53f;
+  --tile-p7-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.47619), inset 0 0 0 1px rgba(255, 255, 255, 0.28571);
+  --tile-p8-bg: #edc22e;
+  --tile-p8-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.55556), inset 0 0 0 1px rgba(255, 255, 255, 0.33333);
+  --tile-win-bg: #f65e3b;
+  --tile-win-shadow: none; }
 
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -743,9 +736,24 @@ html[data-theme="dark"] {
   --message-bg: rgba(18, 18, 19, 0.72);
   --tile-bg: #4a4a4e;
   --tile-text: #f2ede8;
-  --tile-4-bg: #63584b;
-  --tile-super-bg: #181715;
-  --tile-super-shadow: inset 0 0 0 1px rgba(237, 194, 46, 0.45); }
+  --tile-low-bg: #63584b;
+  --tile-composite-bg: #181715;
+  --tile-composite-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --tile-p1-bg: #a66e46;
+  --tile-p2-bg: #b35c38;
+  --tile-p3-bg: #b84a39;
+  --tile-p4-bg: #876c34;
+  --tile-p4-shadow: 0 0 18px 4px rgba(196, 154, 62, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --tile-p5-bg: #987730;
+  --tile-p5-shadow: 0 0 20px 5px rgba(204, 158, 56, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --tile-p6-bg: #a9812b;
+  --tile-p6-shadow: 0 0 22px 6px rgba(212, 162, 48, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+  --tile-p7-bg: #ba8c25;
+  --tile-p7-shadow: 0 0 24px 7px rgba(220, 166, 40, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  --tile-p8-bg: #cb961f;
+  --tile-p8-shadow: 0 0 26px 8px rgba(228, 172, 34, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.20);
+  --tile-win-bg: #b8322a;
+  --tile-win-shadow: 0 0 24px 6px rgba(196, 58, 48, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
@@ -762,9 +770,24 @@ html[data-theme="dark"] {
     --message-bg: rgba(18, 18, 19, 0.72);
     --tile-bg: #4a4a4e;
     --tile-text: #f2ede8;
-    --tile-4-bg: #63584b;
-    --tile-super-bg: #181715;
-    --tile-super-shadow: inset 0 0 0 1px rgba(237, 194, 46, 0.45); } }
+    --tile-low-bg: #63584b;
+    --tile-composite-bg: #181715;
+    --tile-composite-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    --tile-p1-bg: #a66e46;
+    --tile-p2-bg: #b35c38;
+    --tile-p3-bg: #b84a39;
+    --tile-p4-bg: #876c34;
+    --tile-p4-shadow: 0 0 18px 4px rgba(196, 154, 62, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --tile-p5-bg: #987730;
+    --tile-p5-shadow: 0 0 20px 5px rgba(204, 158, 56, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    --tile-p6-bg: #a9812b;
+    --tile-p6-shadow: 0 0 22px 6px rgba(212, 162, 48, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+    --tile-p7-bg: #ba8c25;
+    --tile-p7-shadow: 0 0 24px 7px rgba(220, 166, 40, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    --tile-p8-bg: #cb961f;
+    --tile-p8-shadow: 0 0 26px 8px rgba(228, 172, 34, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.20);
+    --tile-win-bg: #b8322a;
+    --tile-win-shadow: 0 0 24px 6px rgba(196, 58, 48, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18); } }
 
 html, body {
   background: var(--bg-color);
@@ -796,18 +819,18 @@ hr {
 .game-container .game-message {
   background: var(--message-bg); }
 
-.tile .tile-inner,
-.tile.tile-2 .tile-inner {
+.tile .tile-inner {
   background: var(--tile-bg);
   color: var(--tile-text); }
 
-.tile.tile-4 .tile-inner {
-  background: var(--tile-4-bg);
-  color: var(--tile-text); }
+.tile.tile-digits-3 .tile-inner {
+  font-size: 45px; }
 
-.tile.tile-super .tile-inner {
-  background: var(--tile-super-bg);
-  box-shadow: var(--tile-super-shadow); }
+.tile.tile-digits-4 .tile-inner {
+  font-size: 35px; }
+
+.tile.tile-digits-5 .tile-inner {
+  font-size: 30px; }
 
 .game-controls {
   float: right;
@@ -843,6 +866,15 @@ hr {
   outline-offset: 2px; }
 
 @media screen and (max-width: 520px) {
+  .tile.tile-digits-3 .tile-inner {
+    font-size: 25px; }
+
+  .tile.tile-digits-4 .tile-inner {
+    font-size: 15px; }
+
+  .tile.tile-digits-5 .tile-inner {
+    font-size: 12px; }
+
   .game-controls {
     width: 42%;
     margin-top: 2px; }

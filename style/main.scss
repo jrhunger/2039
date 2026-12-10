@@ -331,86 +331,72 @@ hr {
   -moz-transition-property: -moz-transform;
   transition-property: transform;
 
-  $base: 2;
-  $exponent: 1;
-  $limit: 11;
-
-  // Colors for all 11 states, false = no special color
-  $special-colors: false false, // 2
-                   false false, // 4
-                   #f78e48 true, // 8
-                   #fc5e2e true, // 16
-                   #ff3333 true, // 32
-                   #ff0000 true, // 64
-                   false true, // 128
-                   false true, // 256
-                   false true, // 512
-                   false true, // 1024
-                   false true; // 2048
-
-  // Build tile colors
-  @while $exponent <= $limit {
-    $power: pow($base, $exponent);
-
-    &.tile-#{$power} .tile-inner {
-      // Calculate base background color
-      $gold-percent: ($exponent - 1) / ($limit - 1) * 100;
-      $mixed-background: mix($tile-gold-color, $tile-color, $gold-percent);
-
-      $nth-color: nth($special-colors, $exponent);
-
-      $special-background: nth($nth-color, 1);
-      $bright-color: nth($nth-color, 2);
-
-      @if $special-background {
-        $mixed-background: mix($special-background, $mixed-background, 55%);
-      }
-
-      @if $bright-color {
-        color: $bright-text-color;
-      }
-
-      // Set background
-      background: $mixed-background;
-
-      // Add glow
-      $glow-opacity: max($exponent - 4, 0) / ($limit - 4);
-
-      @if not $special-background {
-        box-shadow: 0 0 30px 10px rgba($tile-gold-glow-color, $glow-opacity / 1.8),
-                    inset 0 0 0 1px rgba(white, $glow-opacity / 3);
-      }
-
-      // Adjust font size for bigger numbers
-      @if $power >= 100 and $power < 1000 {
-        font-size: 45px;
-
-        // Media queries placed here to avoid carrying over the rest of the logic
-        @include smaller($mobile-threshold) {
-          font-size: 25px;
-        }
-      } @else if $power >= 1000 {
-        font-size: 35px;
-
-        @include smaller($mobile-threshold) {
-          font-size: 15px;
-        }
-      }
-    }
-
-    $exponent: $exponent + 1;
+  // Tile color classes (remapped for 2039 prime/composite rules)
+  &.tile-color-base .tile-inner {
+    background: var(--tile-bg);
+    color: var(--tile-text);
   }
 
-  // Super tiles (above 2048)
-  &.tile-super .tile-inner {
+  &.tile-color-low .tile-inner {
+    background: var(--tile-low-bg);
+    color: var(--tile-text);
+  }
+
+  &.tile-color-composite .tile-inner {
     color: $bright-text-color;
-    background: mix(#333, $tile-gold-color, 95%);
+    background: var(--tile-composite-bg);
+    box-shadow: var(--tile-composite-shadow);
+  }
 
-    font-size: 30px;
+  &.tile-color-p1 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-p1-bg);
+  }
 
-    @include smaller($mobile-threshold) {
-      font-size: 10px;
-    }
+  &.tile-color-p2 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-p2-bg);
+  }
+
+  &.tile-color-p3 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-p3-bg);
+  }
+
+  &.tile-color-p4 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-p4-bg);
+    box-shadow: var(--tile-p4-shadow);
+  }
+
+  &.tile-color-p5 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-p5-bg);
+    box-shadow: var(--tile-p5-shadow);
+  }
+
+  &.tile-color-p6 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-p6-bg);
+    box-shadow: var(--tile-p6-shadow);
+  }
+
+  &.tile-color-p7 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-p7-bg);
+    box-shadow: var(--tile-p7-shadow);
+  }
+
+  &.tile-color-p8 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-p8-bg);
+    box-shadow: var(--tile-p8-shadow);
+  }
+
+  &.tile-color-win .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-win-bg);
+    box-shadow: var(--tile-win-shadow);
   }
 }
 
@@ -563,9 +549,24 @@ hr {
   --message-bg: rgba(238, 228, 218, 0.5);
   --tile-bg: #eee4da;
   --tile-text: #776e65;
-  --tile-4-bg: #ede0c8;
-  --tile-super-bg: #3c3a32;
-  --tile-super-shadow: none;
+  --tile-low-bg: #ede0c8;
+  --tile-composite-bg: #3c3a32;
+  --tile-composite-shadow: none;
+  --tile-p1-bg: #f2b179;
+  --tile-p2-bg: #f59563;
+  --tile-p3-bg: #f67c5f;
+  --tile-p4-bg: #edcf72;
+  --tile-p4-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.2381), inset 0 0 0 1px rgba(255, 255, 255, 0.14286);
+  --tile-p5-bg: #edcc61;
+  --tile-p5-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.31746), inset 0 0 0 1px rgba(255, 255, 255, 0.19048);
+  --tile-p6-bg: #edc850;
+  --tile-p6-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.39683), inset 0 0 0 1px rgba(255, 255, 255, 0.2381);
+  --tile-p7-bg: #edc53f;
+  --tile-p7-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.47619), inset 0 0 0 1px rgba(255, 255, 255, 0.28571);
+  --tile-p8-bg: #edc22e;
+  --tile-p8-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.55556), inset 0 0 0 1px rgba(255, 255, 255, 0.33333);
+  --tile-win-bg: #f65e3b;
+  --tile-win-shadow: none;
 }
 
 html[data-theme="dark"] {
@@ -582,9 +583,24 @@ html[data-theme="dark"] {
   --message-bg: rgba(18, 18, 19, 0.72);
   --tile-bg: #4a4a4e;
   --tile-text: #f2ede8;
-  --tile-4-bg: #63584b;
-  --tile-super-bg: #181715;
-  --tile-super-shadow: inset 0 0 0 1px rgba(237, 194, 46, 0.45);
+  --tile-low-bg: #63584b;
+  --tile-composite-bg: #181715;
+  --tile-composite-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --tile-p1-bg: #a66e46;
+  --tile-p2-bg: #b35c38;
+  --tile-p3-bg: #b84a39;
+  --tile-p4-bg: #876c34;
+  --tile-p4-shadow: 0 0 18px 4px rgba(196, 154, 62, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --tile-p5-bg: #987730;
+  --tile-p5-shadow: 0 0 20px 5px rgba(204, 158, 56, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --tile-p6-bg: #a9812b;
+  --tile-p6-shadow: 0 0 22px 6px rgba(212, 162, 48, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+  --tile-p7-bg: #ba8c25;
+  --tile-p7-shadow: 0 0 24px 7px rgba(220, 166, 40, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  --tile-p8-bg: #cb961f;
+  --tile-p8-shadow: 0 0 26px 8px rgba(228, 172, 34, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.20);
+  --tile-win-bg: #b8322a;
+  --tile-win-shadow: 0 0 24px 6px rgba(196, 58, 48, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -602,9 +618,24 @@ html[data-theme="dark"] {
     --message-bg: rgba(18, 18, 19, 0.72);
     --tile-bg: #4a4a4e;
     --tile-text: #f2ede8;
-    --tile-4-bg: #63584b;
-    --tile-super-bg: #181715;
-    --tile-super-shadow: inset 0 0 0 1px rgba(237, 194, 46, 0.45);
+    --tile-low-bg: #63584b;
+    --tile-composite-bg: #181715;
+    --tile-composite-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    --tile-p1-bg: #a66e46;
+    --tile-p2-bg: #b35c38;
+    --tile-p3-bg: #b84a39;
+    --tile-p4-bg: #876c34;
+    --tile-p4-shadow: 0 0 18px 4px rgba(196, 154, 62, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --tile-p5-bg: #987730;
+    --tile-p5-shadow: 0 0 20px 5px rgba(204, 158, 56, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    --tile-p6-bg: #a9812b;
+    --tile-p6-shadow: 0 0 22px 6px rgba(212, 162, 48, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+    --tile-p7-bg: #ba8c25;
+    --tile-p7-shadow: 0 0 24px 7px rgba(220, 166, 40, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    --tile-p8-bg: #cb961f;
+    --tile-p8-shadow: 0 0 26px 8px rgba(228, 172, 34, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.20);
+    --tile-win-bg: #b8322a;
+    --tile-win-shadow: 0 0 24px 6px rgba(196, 58, 48, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
   }
 }
 
@@ -647,20 +678,21 @@ hr {
   background: var(--message-bg);
 }
 
-.tile .tile-inner,
-.tile.tile-2 .tile-inner {
+.tile .tile-inner {
   background: var(--tile-bg);
   color: var(--tile-text);
 }
 
-.tile.tile-4 .tile-inner {
-  background: var(--tile-4-bg);
-  color: var(--tile-text);
+.tile.tile-digits-3 .tile-inner {
+  font-size: 45px;
 }
 
-.tile.tile-super .tile-inner {
-  background: var(--tile-super-bg);
-  box-shadow: var(--tile-super-shadow);
+.tile.tile-digits-4 .tile-inner {
+  font-size: 35px;
+}
+
+.tile.tile-digits-5 .tile-inner {
+  font-size: 30px;
 }
 
 .game-controls {
@@ -702,6 +734,18 @@ hr {
 }
 
 @include smaller($mobile-threshold) {
+  .tile.tile-digits-3 .tile-inner {
+    font-size: 25px;
+  }
+
+  .tile.tile-digits-4 .tile-inner {
+    font-size: 15px;
+  }
+
+  .tile.tile-digits-5 .tile-inner {
+    font-size: 12px;
+  }
+
   .game-controls {
     width: 42%;
     margin-top: 2px;
