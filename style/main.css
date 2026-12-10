@@ -865,6 +865,47 @@ hr {
   outline: 2px solid var(--text-color);
   outline-offset: 2px; }
 
+.game-info {
+  margin-top: 24px;
+  border-top: 1px solid var(--hr-color); }
+
+.info-section {
+  border-bottom: 1px solid var(--hr-color); }
+
+.info-section summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  list-style: none;
+  user-select: none; }
+
+.info-section summary::-webkit-details-marker {
+  display: none; }
+
+.info-section summary:before {
+  content: "\25B8";
+  display: inline-block;
+  transition: transform 150ms ease; }
+
+.info-section[open] summary:before {
+  transform: rotate(90deg); }
+
+.info-section summary:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 2px;
+  border-radius: 3px; }
+
+.info-section p {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 12px; }
+
 @media screen and (max-width: 520px) {
   .tile.tile-digits-3 .tile-inner {
     font-size: 25px; }
