@@ -5,6 +5,16 @@
   <title>2039</title>
 
   <link href="style/main.css" rel="stylesheet" type="text/css">
+  <script>
+    (function () {
+      try {
+        var theme = window.localStorage.getItem("theme");
+        if (theme === "dark" || theme === "light") {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="meta/apple-touch-icon.png">
   <link rel="apple-touch-startup-image" href="meta/apple-touch-startup-image-640x1096.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)"> <!-- iPhone 5+ -->
@@ -28,7 +38,10 @@
 
     <div class="above-game">
 	    <p class="game-intro">Join the numbers and get to the <strong>2039 tile!</strong><br>(or something higher)</p>
-      <a class="restart-button">New Game</a>
+      <div class="game-controls">
+        <a class="restart-button">New Game</a>
+        <button type="button" class="theme-toggle" aria-pressed="false">Dark Mode</button>
+      </div>
     </div>
 
     <div class="game-container">
@@ -94,6 +107,7 @@
   <script src="js/grid.js"></script>
   <script src="js/tile.js"></script>
   <script src="js/local_storage_manager.js"></script>
+  <script src="js/theme_manager.js"></script>
   <script src="js/game_manager.js"></script>
   <script src="js/application.js"></script>
 </body>

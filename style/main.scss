@@ -547,3 +547,170 @@ hr {
     }
   }
 }
+
+// Theme variables and dark mode
+:root {
+  color-scheme: light;
+  --bg-color: #faf8ef;
+  --text-color: #776e65;
+  --hr-color: #d8d4d0;
+  --board-bg: #bbada0;
+  --score-label-color: #eee4da;
+  --score-addition-color: rgba(119, 110, 101, 0.9);
+  --grid-cell-bg: rgba(238, 228, 218, 0.35);
+  --button-bg: #8f7a66;
+  --button-text: #f9f6f2;
+  --message-bg: rgba(238, 228, 218, 0.5);
+  --tile-bg: #eee4da;
+  --tile-text: #776e65;
+  --tile-4-bg: #ede0c8;
+  --tile-super-bg: #3c3a32;
+  --tile-super-shadow: none;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-color: #121213;
+  --text-color: #e6e1dc;
+  --hr-color: #3a3a3c;
+  --board-bg: #242426;
+  --score-label-color: #b5afa8;
+  --score-addition-color: rgba(230, 225, 220, 0.9);
+  --grid-cell-bg: rgba(255, 255, 255, 0.07);
+  --button-bg: #5c4f44;
+  --button-text: #f9f6f2;
+  --message-bg: rgba(18, 18, 19, 0.72);
+  --tile-bg: #4a4a4e;
+  --tile-text: #f2ede8;
+  --tile-4-bg: #63584b;
+  --tile-super-bg: #181715;
+  --tile-super-shadow: inset 0 0 0 1px rgba(237, 194, 46, 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg-color: #121213;
+    --text-color: #e6e1dc;
+    --hr-color: #3a3a3c;
+    --board-bg: #242426;
+    --score-label-color: #b5afa8;
+    --score-addition-color: rgba(230, 225, 220, 0.9);
+    --grid-cell-bg: rgba(255, 255, 255, 0.07);
+    --button-bg: #5c4f44;
+    --button-text: #f9f6f2;
+    --message-bg: rgba(18, 18, 19, 0.72);
+    --tile-bg: #4a4a4e;
+    --tile-text: #f2ede8;
+    --tile-4-bg: #63584b;
+    --tile-super-bg: #181715;
+    --tile-super-shadow: inset 0 0 0 1px rgba(237, 194, 46, 0.45);
+  }
+}
+
+html, body {
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+a {
+  color: var(--text-color);
+}
+
+hr {
+  border-bottom-color: var(--hr-color);
+}
+
+.score-container, .best-container, .game-container {
+  background: var(--board-bg);
+}
+
+.score-container:after, .best-container:after {
+  color: var(--score-label-color);
+}
+
+.score-container .score-addition, .best-container .score-addition {
+  color: var(--score-addition-color);
+}
+
+.grid-cell {
+  background: var(--grid-cell-bg);
+}
+
+.restart-button,
+.game-container .game-message a {
+  background: var(--button-bg);
+  color: var(--button-text);
+}
+
+.game-container .game-message {
+  background: var(--message-bg);
+}
+
+.tile .tile-inner,
+.tile.tile-2 .tile-inner {
+  background: var(--tile-bg);
+  color: var(--tile-text);
+}
+
+.tile.tile-4 .tile-inner {
+  background: var(--tile-4-bg);
+  color: var(--tile-text);
+}
+
+.tile.tile-super .tile-inner {
+  background: var(--tile-super-bg);
+  box-shadow: var(--tile-super-shadow);
+}
+
+.game-controls {
+  float: right;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .restart-button {
+    float: none;
+  }
+}
+
+.theme-toggle {
+  display: block;
+  background: var(--button-bg);
+  border: none;
+  border-radius: 3px;
+  padding: 0 20px;
+  color: var(--button-text);
+  height: 40px;
+  line-height: 40px;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: bold;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-sizing: border-box;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-color);
+    outline-offset: 2px;
+  }
+}
+
+@include smaller($mobile-threshold) {
+  .game-controls {
+    width: 42%;
+    margin-top: 2px;
+  }
+
+  .game-controls .restart-button,
+  .theme-toggle {
+    width: 100%;
+    padding: 0;
+    margin-top: 0;
+  }
+}
