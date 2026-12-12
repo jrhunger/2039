@@ -1,10 +1,11 @@
 function HTMLActuator() {
-  this.gameContainer      = document.querySelector(".game-container");
-  this.tileContainer      = document.querySelector(".tile-container");
-  this.scoreContainer     = document.querySelector(".score-container");
-  this.bestContainer      = document.querySelector(".best-container");
-  this.messageContainer   = document.querySelector(".game-message");
-  this.primeHintContainer = document.querySelector(".prime-hint");
+  this.gameContainer          = document.querySelector(".game-container");
+  this.tileContainer          = document.querySelector(".tile-container");
+  this.scoreContainer         = document.querySelector(".score-container");
+  this.bestContainer          = document.querySelector(".best-container");
+  this.messageContainer       = document.querySelector(".game-message");
+  this.primeHintContainer     = document.querySelector(".prime-hint");
+  this.achievementToastAnchor = document.querySelector(".achievement-toast-anchor");
 
   this.score          = 0;
   this.hintHideTimer  = null;
@@ -27,6 +28,10 @@ HTMLActuator.prototype.actuate = function (grid, metadata) {
 
     self.updateScore(metadata.score);
     self.updateBestScore(metadata.bestScore);
+
+    if (metadata.newAchievements && metadata.newAchievements.length > 0) {
+      self.showAchievementIndicators(metadata.newAchievements);
+    }
 
     if (metadata.terminated) {
       if (metadata.over) {
@@ -116,19 +121,7 @@ HTMLActuator.prototype.applyClasses = function (element, classes) {
 };
 
 HTMLActuator.prototype.colorClass = function (value) {
-  if (value <= 2) return "tile-color-base";
-  if (value <= 7) return "tile-color-low";
-  if (!isPrime(value)) return "tile-color-composite";
-  if (value >= 2039) return "tile-color-win";
-
-  if (value < 16) return "tile-color-p1";
-  if (value < 32) return "tile-color-p2";
-  if (value < 64) return "tile-color-p3";
-  if (value < 128) return "tile-color-p4";
-  if (value < 256) return "tile-color-p5";
-  if (value < 512) return "tile-color-p6";
-  if (value < 1024) return "tile-color-p7";
-  return "tile-color-p8";
+  return getTileColorClass(value);
 };
 
 HTMLActuator.prototype.normalizePosition = function (position) {
@@ -159,6 +152,76 @@ HTMLActuator.prototype.updateScore = function (score) {
 
 HTMLActuator.prototype.updateBestScore = function (bestScore) {
   this.bestContainer.textContent = bestScore;
+};
+
+HTMLActuator.prototype.showAchievementIndicators = function (unlocks) {
+  if (!this.achievementToastAnchor || !unlocks || !unlocks.length) {
+    return;
+  }
+
+  var self = this;
+  var maxVisible = 4;
+  var itemsToShow = unlocks.slice(0, maxVisible);
+
+  if (unlocks.length > maxVisible) {
+    itemsToShow = unlocks.slice(0, maxVisible - 1);
+    itemsToShow.push({
+      type: "overflow",
+      label: "+" + (unlocks.length - (maxVisible - 1)) + " more"
+    });
+  }
+
+  for (var i = 0; i < itemsToShow.length; i++) {
+    (function (item, index) {
+      window.setTimeout(function () {
+        self.spawnAchievementIndicator(item, index);
+      }, index * 160);
+    })(itemsToShow[i], i);
+  }
+};
+
+HTMLActuator.prototype.spawnAchievementIndicator = function (item, index) {
+  if (!this.achievementToastAnchor) return;
+
+  var badge = document.createElement("div");
+  var classes = ["achievement-float"];
+
+  if (item.type === "milestone") {
+    classes.push("achievement-float-milestone");
+    if (item.colorClass) classes.push(item.colorClass);
+    badge.textContent = "\u2605 " + item.label;
+  } else if (item.type === "prime") {
+    classes.push("achievement-float-number", "achievement-float-prime");
+    if (item.colorClass) classes.push(item.colorClass);
+    badge.textContent = "Prime " + item.value;
+  } else if (item.type === "composite") {
+    classes.push("achievement-float-number", "achievement-float-composite");
+    if (item.colorClass) classes.push(item.colorClass);
+    badge.textContent = "New " + item.value;
+  } else {
+    classes.push("achievement-float-number", "achievement-float-overflow");
+    badge.textContent = item.label;
+  }
+
+  badge.className = classes.join(" ");
+  if (index > 0) {
+    badge.style.marginTop = (-index * 4) + "px";
+  }
+
+  var removed = false;
+  function cleanup() {
+    if (removed) return;
+    removed = true;
+    if (badge.parentNode) {
+      badge.parentNode.removeChild(badge);
+    }
+  }
+
+  badge.addEventListener("animationend", cleanup);
+  badge.addEventListener("webkitAnimationEnd", cleanup);
+  window.setTimeout(cleanup, 1800);
+
+  this.achievementToastAnchor.appendChild(badge);
 };
 
 HTMLActuator.prototype.message = function (won) {

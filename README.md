@@ -9,6 +9,7 @@ Instead of strictly doubling powers of two toward `2048`, tiles enter the 4×4 b
 - **Prime-sum & equal-value merging:** Slide tiles to double matching numbers (`4 + 4 → 8`) or combine different numbers into a prime (`2 + 3 → 5`, `4 + 7 → 11`, `6 + 11 → 17`).
 - **Long-press prime hints:** Press and hold any tile to pop up a transient box showing the next 5 reachable primes above it and the merge addend needed (`23 (+3)`), automatically filtering out primes that would require unreachable tile values (odd composites like `9` and their power-of-two multiples like `18`).
 - **Color-coded number tiers:** Every tile is styled according to its mathematical role — base entering tiles (`1`, `2`), low values (`3`–`7`), dark composite "obstacle" tiles (`>= 8`), eight progressive prime tiers, and crimson win-tier primes (`>= 2039`).
+- **Achievements & number discovery grids:** Tracks persistent tile-color tier milestones, a dynamically expanding grid of prime numbers (initially up to `100`, expanding automatically to include all primes up to your highest unlocked prime), and an unlocked-only grid of non-prime numbers (`>= 4`). Ephemeral indicators float above the **Achievements** button whenever new milestones or numbers are reached during gameplay.
 - **Light & Dark mode:** Follows your OS `prefers-color-scheme` by default, with a manual toggle persisted in `localStorage` and applied before first paint to avoid flashing.
 - **Desktop & mobile controls:** Supports Arrow keys, `WASD`, Vim keys (`h`/`j`/`k`/`l`), `R` to restart, and touch/pointer swipes.
 - **Automatic save state:** Resumes your in-progress board and preserves your best score in `localStorage`.
@@ -21,6 +22,7 @@ Instead of strictly doubling powers of two toward `2048`, tiles enter the 4×4 b
 | **Slide tiles** | Arrow keys, `W`/`A`/`S`/`D`, `K`/`H`/`J`/`L`, or swipe on touchscreens |
 | **Prime hint** | Long-press any tile (~400ms via touch or mouse) to preview the next 5 reachable primes |
 | **Restart** | `R` key or **New Game** button |
+| **Achievements** | **Achievements** button to view progress; **Back to Game** or `Esc` to return |
 | **Toggle theme** | **Dark Mode** / **Light Mode** button |
 
 ### Rules
@@ -70,7 +72,9 @@ The application is implemented with vanilla ES5-style browser JavaScript (no bun
 │   ├── tile.js                   # Tile model (position, value, previousPosition, mergedFrom)
 │   ├── keyboard_input_manager.js # Event emitter for keyboard, touch/pointer swipes, and UI buttons
 │   ├── html_actuator.js          # DOM renderer, tile animations, color/digit classes, overlays
-│   ├── local_storage_manager.js  # localStorage wrapper with in-memory fallback (score, state, theme)
+│   ├── local_storage_manager.js  # localStorage wrapper with in-memory fallback (score, state, theme, achievements)
+│   ├── achievement_manager.js    # Persistent achievement rules, prime sieve, and shared tile color mapping
+│   ├── achievements_view.js      # Achievements page renderer, view switcher, and Esc close handling
 │   ├── theme_manager.js          # Light/Dark mode controller synced with OS preference and storage
 │   ├── bind_polyfill.js          # Legacy Function.prototype.bind fallback
 │   ├── classlist_polyfill.js     # Legacy Element.prototype.classList fallback
@@ -142,7 +146,9 @@ flowchart LR
 | **Tile Model** | `js/tile.js` | Represents a single tile (`x`, `y`, `value`) plus animation metadata (`previousPosition`, `mergedFrom`). | None |
 | **Input Adapter** | `js/keyboard_input_manager.js` | Normalizes keyboard, swipe, tile long-press, and button interactions into game and hint events. | DOM events |
 | **DOM Renderer** | `js/html_actuator.js` | Renders tiles, slide/appear/pop animations, color & digit classes, prime-hint popovers, scores, and end-of-game overlays. | DOM, global `isPrime()` |
-| **Storage Adapter** | `js/local_storage_manager.js` | Persists `bestScore`, `gameState`, and `theme` with an automatic `window.fakeStorage` fallback. | `window.localStorage` |
+| **Storage Adapter** | `js/local_storage_manager.js` | Persists `bestScore`, `gameState`, `theme`, and `achievements` with an automatic `window.fakeStorage` fallback. | `window.localStorage` |
+| **Achievements** | `js/achievement_manager.js` | Tracks unlocked primes, composites (`>= 4`), and the 10 tile-color tier milestones; generates dynamic prime grids via sieve and shares `getTileColorClass()`. | `LocalStorageManager`, global `isPrime()` |
+| **Achievements View** | `js/achievements_view.js` | Toggles `.play-view` / `.achievements-view`, renders milestones and number grids, and pauses gameplay keyboard input while open. | `AchievementManager`, `GameManager`, DOM |
 | **Theme Controller** | `js/theme_manager.js` | Applies light/dark theme via `html[data-theme]`, tracks `prefers-color-scheme`, updates toggle button. | `LocalStorageManager`, `window.matchMedia` |
 
 ### Bootstrapping & Script Loading
@@ -239,7 +245,7 @@ On every `actuate(grid, metadata)` call, inside `window.requestAnimationFrame`:
 | :--- | :--- | :--- |
 | `tile-color-base` | `1`, `2` | Entering tiles (warm beige / neutral slate) |
 | `tile-color-low` | `3`–`7` | Early merged values (soft tan / warm taupe) |
-| `tile-color-composite` | Non-primes `>= 8` | Composite "obstacle" numbers (near-black charcoal) |
+| `tile-color-composite` | Non-primes `>= 8` | Composite "obstacle" numbers (charcoal / muted slate blue) |
 | `tile-color-p1` | Primes `9`–`15` (`11`, `13`) | Prime tier 1 (light orange / muted copper) |
 | `tile-color-p2` | Primes `17`–`31` | Prime tier 2 (orange / burnt sienna) |
 | `tile-color-p3` | Primes `37`–`61` | Prime tier 3 (coral / terracotta) |
@@ -287,6 +293,7 @@ All UI buttons are bound to both `click` and `touchend`/`MSPointerUp` for snappy
 | `bestScore` | Numeric string | `GameManager` | Updated whenever `score > bestScore`; persists across restarts. |
 | `gameState` | JSON string | `GameManager` | Saved after every move as `{ grid: { size, cells }, score, over, won, keepPlaying }`. Cleared on `restart()` or when `over === true` (preserved on win so refreshing after winning keeps the board). |
 | `theme` | `"dark"` \| `"light"` | `ThemeManager` | Written only when the user explicitly clicks the theme toggle; absent by default so OS preference is followed. |
+| `achievements` | JSON string | `AchievementManager` | Persists `{ version, primes, composites, milestones }` across games and restarts. |
 
 ### Theming & Responsive Layout (`ThemeManager` + `style/`)
 

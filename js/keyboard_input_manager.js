@@ -1,5 +1,6 @@
 function KeyboardInputManager() {
   this.events = {};
+  this.inputPaused = false;
 
   if (window.navigator.msPointerEnabled) {
     //Internet Explorer 10 style
@@ -33,6 +34,10 @@ KeyboardInputManager.prototype.emit = function (event, data) {
   }
 };
 
+KeyboardInputManager.prototype.setInputPaused = function (paused) {
+  this.inputPaused = Boolean(paused);
+};
+
 KeyboardInputManager.prototype.listen = function () {
   var self = this;
 
@@ -53,6 +58,10 @@ KeyboardInputManager.prototype.listen = function () {
 
   // Respond to direction keys
   document.addEventListener("keydown", function (event) {
+    if (self.inputPaused) {
+      return;
+    }
+
     var modifiers = event.altKey || event.ctrlKey || event.metaKey ||
                     event.shiftKey;
     var mapped    = map[event.which];

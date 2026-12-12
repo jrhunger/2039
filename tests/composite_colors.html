@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>2039 — Dark Mode Composite Color Comparison</title>
+
+  <link href="../style/main.css" rel="stylesheet" type="text/css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    .compare-intro {
+      margin-bottom: 18px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .compare-card {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--hr-color);
+      background: var(--bg-color);
+    }
+
+    .compare-card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .compare-card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .compare-hex {
+      font-family: monospace;
+      font-size: 14px;
+      color: var(--achievement-muted);
+    }
+
+    .compare-sublabel {
+      margin: 12px 0 6px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--achievement-muted);
+    }
+
+    .compare-board-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      background: var(--board-bg);
+    }
+
+    .mini-tile {
+      height: 64px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      background: var(--tile-bg);
+      color: var(--tile-text);
+    }
+
+    .mini-tile.tile-color-low {
+      background: var(--tile-low-bg);
+      color: var(--tile-text);
+    }
+
+    .mini-tile.tile-color-composite {
+      background: var(--tile-composite-bg);
+      color: #f9f6f2;
+      box-shadow: var(--tile-composite-shadow);
+    }
+
+    .mini-tile.tile-color-p1 {
+      background: var(--tile-p1-bg);
+      color: #f9f6f2;
+    }
+
+    .mini-tile.tile-color-p4 {
+      background: var(--tile-p4-bg);
+      color: #f9f6f2;
+      box-shadow: var(--tile-p4-shadow);
+    }
+
+    .compare-milestones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .compare-cells {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+
+    .custom-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .custom-picker input[type="color"] {
+      width: 36px;
+      height: 28px;
+      border: 1px solid var(--hr-color);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    @media screen and (max-width: 520px) {
+      .compare-milestones {
+        grid-template-columns: 1fr;
+      }
+
+      .compare-cells {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .mini-tile {
+        height: 46px;
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="heading">
+      <h1 class="title">2039</h1>
+    </div>
+
+    <div class="above-game">
+      <p class="game-intro">Dark Mode composite (<code>&ge; 8</code>) color options.<br>
+        <a href="../index.html">Back to 2039</a> &middot; <a href="achievements.html">Achievements Test</a>
+      </p>
+      <div class="game-controls">
+        <button type="button" class="theme-toggle" aria-pressed="true">Light Mode</button>
+      </div>
+    </div>
+
+    <p class="compare-intro">
+      Each card previews a candidate <code>--tile-composite-bg</code> in three places: on the game board next to adjacent tiles, as an unlocked milestone card next to a locked card, and in the Achievements grid next to locked boxes.
+    </p>
+
+    <div id="compare-list"></div>
+
+    <div class="compare-card" id="custom-card" style="--tile-composite-bg: #364659; --tile-composite-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);">
+      <div class="compare-card-header">
+        <h2 class="compare-card-title">Custom Color</h2>
+        <label class="custom-picker">
+          <input type="color" id="custom-color-input" value="#364659">
+          <span class="compare-hex" id="custom-hex-label">#364659</span>
+        </label>
+      </div>
+      <div id="custom-preview-body"></div>
+    </div>
+  </div>
+
+  <script src="../js/local_storage_manager.js"></script>
+  <script src="../js/theme_manager.js"></script>
+  <script>
+    window.requestAnimationFrame(function () {
+      // Force Dark Mode initially for comparison while still allowing the toggle button to work
+      document.documentElement.setAttribute("data-theme", "dark");
+      var tm = new ThemeManager(LocalStorageManager);
+      document.documentElement.setAttribute("data-theme", "dark");
+      tm.updateButton();
+
+      var candidates = [
+        { name: "Current (Charcoal)", hex: "#181715", shadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.14)" },
+        { name: "Muted Slate Blue (Recommended)", hex: "#364659", shadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.14)" },
+        { name: "Muted Deep Teal", hex: "#2f4d4f", shadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.14)" },
+        { name: "Muted Deep Plum", hex: "#4d3852", shadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.14)" },
+        { name: "Muted Steel Indigo (Lighter)", hex: "#42556b", shadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.16)" }
+      ];
+
+      function buildPreviewHTML() {
+        return '' +
+          '<div class="compare-sublabel">On the Board</div>' +
+          '<div class="compare-board-strip">' +
+            '<div class="mini-tile">2</div>' +
+            '<div class="mini-tile tile-color-low">5</div>' +
+            '<div class="mini-tile tile-color-composite">8</div>' +
+            '<div class="mini-tile tile-color-p1">11</div>' +
+            '<div class="mini-tile tile-color-p4">67</div>' +
+          '</div>' +
+          '<div class="compare-sublabel">Milestones (Unlocked vs. Locked vs. Prime)</div>' +
+          '<div class="compare-milestones">' +
+            '<div class="achievement-milestone is-unlocked tile-color-composite">' +
+              '<div class="achievement-milestone-label">Composite &ge; 8</div>' +
+              '<div class="achievement-milestone-detail">First non-prime &ge; 8</div>' +
+            '</div>' +
+            '<div class="achievement-milestone is-locked">' +
+              '<div class="achievement-milestone-label">Prime &gt; 256</div>' +
+              '<div class="achievement-milestone-detail">257&ndash;509</div>' +
+            '</div>' +
+            '<div class="achievement-milestone is-unlocked tile-color-p1">' +
+              '<div class="achievement-milestone-label">Prime &gt; 8</div>' +
+              '<div class="achievement-milestone-detail">11&ndash;13</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="compare-sublabel">Achievement Cells (Composites next to Locked Boxes)</div>' +
+          '<div class="compare-cells">' +
+            '<div class="achievement-cell is-unlocked tile-color-low">4</div>' +
+            '<div class="achievement-cell is-unlocked tile-color-low">6</div>' +
+            '<div class="achievement-cell is-unlocked tile-color-composite">8</div>' +
+            '<div class="achievement-cell is-unlocked tile-color-composite">12</div>' +
+            '<div class="achievement-cell is-unlocked tile-color-composite">16</div>' +
+            '<div class="achievement-cell is-unlocked tile-color-composite">24</div>' +
+            '<div class="achievement-cell is-locked">19</div>' +
+            '<div class="achievement-cell is-locked">29</div>' +
+          '</div>';
+      }
+
+      var listEl = document.getElementById("compare-list");
+      for (var i = 0; i < candidates.length; i++) {
+        var c = candidates[i];
+        var card = document.createElement("div");
+        card.className = "compare-card";
+        card.style.setProperty("--tile-composite-bg", c.hex);
+        card.style.setProperty("--tile-composite-shadow", c.shadow);
+
+        card.innerHTML =
+          '<div class="compare-card-header">' +
+            '<h2 class="compare-card-title">' + c.name + '</h2>' +
+            '<span class="compare-hex">' + c.hex + '</span>' +
+          '</div>' +
+          buildPreviewHTML();
+
+        listEl.appendChild(card);
+      }
+
+      var customBody = document.getElementById("custom-preview-body");
+      customBody.innerHTML = buildPreviewHTML();
+
+      var customCard = document.getElementById("custom-card");
+      var colorInput = document.getElementById("custom-color-input");
+      var hexLabel = document.getElementById("custom-hex-label");
+      colorInput.addEventListener("input", function () {
+        var val = colorInput.value;
+        customCard.style.setProperty("--tile-composite-bg", val);
+        hexLabel.textContent = val;
+      });
+    });
+  </script>
+</body>
+</html>

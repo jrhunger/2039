@@ -22,6 +22,7 @@ function LocalStorageManager() {
   this.bestScoreKey     = "bestScore";
   this.gameStateKey     = "gameState";
   this.themeKey         = "theme";
+  this.achievementsKey  = "achievements";
 
   var supported = this.localStorageSupported();
   this.storage = supported ? window.localStorage : window.fakeStorage;
@@ -71,4 +72,21 @@ LocalStorageManager.prototype.getTheme = function () {
 
 LocalStorageManager.prototype.setTheme = function (theme) {
   this.storage.setItem(this.themeKey, theme);
+};
+
+// Achievements getters/setters
+LocalStorageManager.prototype.getAchievements = function () {
+  var raw = this.storage.getItem(this.achievementsKey);
+  if (!raw) return null;
+
+  try {
+    var parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+};
+
+LocalStorageManager.prototype.setAchievements = function (data) {
+  this.storage.setItem(this.achievementsKey, JSON.stringify(data));
 };
