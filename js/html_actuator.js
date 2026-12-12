@@ -229,7 +229,7 @@ HTMLActuator.prototype.showPrimeHint = function (tile, hints) {
   var popoverWidth = this.primeHintContainer.offsetWidth;
   var popoverHeight = this.primeHintContainer.offsetHeight;
   var edgePadding = 8;
-  var gap = 10;
+  var gap = 12;
 
   var tileCenterX = (tileRect.left - containerRect.left) + (tileRect.width / 2);
   var left = tileCenterX - (popoverWidth / 2);
@@ -243,8 +243,8 @@ HTMLActuator.prototype.showPrimeHint = function (tile, hints) {
     : (tileRect.top - containerRect.top) - popoverHeight - gap;
 
   var arrowLeft = tileCenterX - left;
-  var minArrow = 14;
-  var maxArrow = Math.max(minArrow, popoverWidth - 14);
+  var minArrow = 18;
+  var maxArrow = Math.max(minArrow, popoverWidth - 18);
   if (arrowLeft < minArrow) arrowLeft = minArrow;
   if (arrowLeft > maxArrow) arrowLeft = maxArrow;
 
