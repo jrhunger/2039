@@ -6,7 +6,8 @@ Instead of strictly doubling powers of two toward `2048`, tiles enter the 4×4 b
 
 ## Features
 
-- **Prime-sum & equal-value merging:** Slide tiles to double matching numbers (`4 + 4 → 8`) or combine different numbers into a prime (`2 + 3 → 5`, `4 + 7 → 11`, `8 + 9 → 17`).
+- **Prime-sum & equal-value merging:** Slide tiles to double matching numbers (`4 + 4 → 8`) or combine different numbers into a prime (`2 + 3 → 5`, `4 + 7 → 11`, `6 + 11 → 17`).
+- **Long-press prime hints:** Press and hold any tile to pop up a transient box showing the next 5 reachable primes above it and the merge addend needed (`23 (+3)`), automatically filtering out primes that would require unreachable tile values (odd composites like `9` and their power-of-two multiples like `18`).
 - **Color-coded number tiers:** Every tile is styled according to its mathematical role — base entering tiles (`1`, `2`), low values (`3`–`7`), dark composite "obstacle" tiles (`>= 8`), eight progressive prime tiers, and crimson win-tier primes (`>= 2039`).
 - **Light & Dark mode:** Follows your OS `prefers-color-scheme` by default, with a manual toggle persisted in `localStorage` and applied before first paint to avoid flashing.
 - **Desktop & mobile controls:** Supports Arrow keys, `WASD`, Vim keys (`h`/`j`/`k`/`l`), `R` to restart, and touch/pointer swipes.
@@ -18,6 +19,7 @@ Instead of strictly doubling powers of two toward `2048`, tiles enter the 4×4 b
 | Action | Controls |
 | :--- | :--- |
 | **Slide tiles** | Arrow keys, `W`/`A`/`S`/`D`, `K`/`H`/`J`/`L`, or swipe on touchscreens |
+| **Prime hint** | Long-press any tile (~400ms via touch or mouse) to preview the next 5 reachable primes |
 | **Restart** | `R` key or **New Game** button |
 | **Toggle theme** | **Dark Mode** / **Light Mode** button |
 
@@ -120,7 +122,7 @@ flowchart LR
 
     User -->|"keydown / swipe / click"| KIM
     User -->|"theme toggle click"| TM
-    KIM -->|"events: move, restart, keepPlaying"| GM
+    KIM -->|"events: move, restart, keepPlaying, tileHold"| GM
     GM <-->|"read / mutate / serialize"| Grid
     Grid -->|"contains"| Tile
     GM <-->|"bestScore, gameState"| LSM
@@ -135,11 +137,11 @@ flowchart LR
 | Component | File | Responsibility | Collaborators |
 | :--- | :--- | :--- | :--- |
 | **Bootstrap** | `js/application.js` | Waits for `requestAnimationFrame`, then instantiates `ThemeManager` and `GameManager(4, ...)`. | `ThemeManager`, `GameManager`, `KeyboardInputManager`, `HTMLActuator`, `LocalStorageManager` |
-| **Controller** | `js/game_manager.js` | Owns game lifecycle, board traversals, equal & prime-sum merging, win/loss detection, and `isPrime()`. | `Grid`, `Tile`, `KeyboardInputManager`, `HTMLActuator`, `LocalStorageManager` |
+| **Controller** | `js/game_manager.js` | Owns game lifecycle, board traversals, equal & prime-sum merging, win/loss detection, `isPrime()`, and reachable-prime hint helpers. | `Grid`, `Tile`, `KeyboardInputManager`, `HTMLActuator`, `LocalStorageManager` |
 | **Board Model** | `js/grid.js` | Manages the 4×4 `cells[x][y]` matrix, bounds checks, empty cell lookups, and JSON serialization. | `Tile` |
 | **Tile Model** | `js/tile.js` | Represents a single tile (`x`, `y`, `value`) plus animation metadata (`previousPosition`, `mergedFrom`). | None |
-| **Input Adapter** | `js/keyboard_input_manager.js` | Normalizes keyboard, swipe, and button interactions into `move`, `restart`, and `keepPlaying` events. | DOM events |
-| **DOM Renderer** | `js/html_actuator.js` | Renders tiles, slide/appear/pop animations, color & digit classes, scores, and end-of-game overlays. | DOM, global `isPrime()` |
+| **Input Adapter** | `js/keyboard_input_manager.js` | Normalizes keyboard, swipe, tile long-press, and button interactions into game and hint events. | DOM events |
+| **DOM Renderer** | `js/html_actuator.js` | Renders tiles, slide/appear/pop animations, color & digit classes, prime-hint popovers, scores, and end-of-game overlays. | DOM, global `isPrime()` |
 | **Storage Adapter** | `js/local_storage_manager.js` | Persists `bestScore`, `gameState`, and `theme` with an automatic `window.fakeStorage` fallback. | `window.localStorage` |
 | **Theme Controller** | `js/theme_manager.js` | Applies light/dark theme via `html[data-theme]`, tracks `prefers-color-scheme`, updates toggle button. | `LocalStorageManager`, `window.matchMedia` |
 
@@ -210,7 +212,7 @@ Key details of the rules engine:
   - Both branches record `merged.mergedFrom = [tile, next]`, update `tile` to the merge coordinates for slide convergence, and add `merged.value` to `this.score`.
 - **Spawning (`addRandomTile`):** After any valid move, inserts a new tile in a uniformly random empty cell with value `1` (90% chance) or `2` (10% chance). New games start with `startTiles = 2` tiles.
 - **Game over detection (`movesAvailable`):** Play continues while either an empty cell exists (`grid.cellsAvailable()`) or any pair of orthogonally adjacent tiles can merge via equality or prime sum (`tileMatchesAvailable()`).
-- **Primality check (`isPrime`):** Global helper in `js/game_manager.js` using trial division from `2` to `Math.sqrt(n)` (rejects values `< 2` or non-integers). Shared by `GameManager.move`, `GameManager.tileMatchesAvailable`, and `HTMLActuator.colorClass`.
+- **Primality & reachable-tile helpers (`isPrime`, `isReachableTileValue`, `getNextReachablePrimes`):** Global helpers in `js/game_manager.js`. `isPrime()` uses trial division from `2` to `Math.sqrt(n)` and is shared by `GameManager` and `HTMLActuator.colorClass`. `isReachableTileValue()` strips factors of `2` and checks `n === 1 || isPrime(n)` so `getNextReachablePrimes()` skips primes that would require impossible odd-composite (or `2^k × odd-composite`) addends.
 
 ### Rendering & Animation (`HTMLActuator` + CSS)
 
@@ -270,6 +272,9 @@ To accommodate multi-digit primes and composites, `HTMLActuator.addTile` attache
   - Triggered by the `R` key (without modifiers), `.restart-button` ("New Game"), or `.retry-button` ("Try again").
 - **`keepPlaying`:**
   - Triggered by `.keep-playing-button` ("Keep going") on the win overlay.
+- **`tileHold` (`{ x, y }`) / `tileHoldRelease` / `dismissHint`:**
+  - Triggered by a `400ms` touch or primary-mouse long-press on a `.tile` (cancels if dragged past `10px`, suppresses accidental swipe on release, and suppresses `contextmenu` on `.game-container`).
+  - Releasing starts a `3000ms` auto-hide timer in `HTMLActuator`; any keypress, move, restart, outside click/tap, or window resize emits `dismissHint` immediately.
 
 All UI buttons are bound to both `click` and `touchend`/`MSPointerUp` for snappy mobile response.
 

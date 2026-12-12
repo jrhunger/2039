@@ -567,6 +567,12 @@ hr {
   --tile-p8-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.55556), inset 0 0 0 1px rgba(255, 255, 255, 0.33333);
   --tile-win-bg: #f65e3b;
   --tile-win-shadow: none;
+  --hint-bg: #3c3a32;
+  --hint-text: #f9f6f2;
+  --hint-muted: #cdc1b4;
+  --hint-border: rgba(255, 255, 255, 0.14);
+  --hint-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  --hint-ring: rgba(255, 255, 255, 0.85);
 }
 
 html[data-theme="dark"] {
@@ -601,6 +607,12 @@ html[data-theme="dark"] {
   --tile-p8-shadow: 0 0 26px 8px rgba(228, 172, 34, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.20);
   --tile-win-bg: #b8322a;
   --tile-win-shadow: 0 0 24px 6px rgba(196, 58, 48, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  --hint-bg: #2c2c30;
+  --hint-text: #f2ede8;
+  --hint-muted: #b5afa8;
+  --hint-border: rgba(255, 255, 255, 0.18);
+  --hint-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  --hint-ring: rgba(242, 237, 232, 0.78);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -636,6 +648,12 @@ html[data-theme="dark"] {
     --tile-p8-shadow: 0 0 26px 8px rgba(228, 172, 34, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.20);
     --tile-win-bg: #b8322a;
     --tile-win-shadow: 0 0 24px 6px rgba(196, 58, 48, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    --hint-bg: #2c2c30;
+    --hint-text: #f2ede8;
+    --hint-muted: #b5afa8;
+    --hint-border: rgba(255, 255, 255, 0.18);
+    --hint-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    --hint-ring: rgba(242, 237, 232, 0.78);
   }
 }
 
@@ -693,6 +711,123 @@ hr {
 
 .tile.tile-digits-5 .tile-inner {
   font-size: 30px;
+}
+
+.tile.tile-hint-target .tile-inner {
+  outline: 3px solid var(--hint-ring);
+  outline-offset: -3px;
+}
+
+.prime-hint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  pointer-events: none;
+  min-width: 132px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  box-sizing: border-box;
+  background: var(--hint-bg);
+  color: var(--hint-text);
+  border: 1px solid var(--hint-border);
+  box-shadow: var(--hint-shadow);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px) scale(0.96);
+  transition: opacity 130ms ease-out, transform 130ms ease-out, visibility 130ms ease-out;
+
+  &:after {
+    content: "";
+    position: absolute;
+    left: var(--hint-arrow-left, 50%);
+    width: 8px;
+    height: 8px;
+    background: var(--hint-bg);
+  }
+
+  &.prime-hint-above:after {
+    bottom: -5px;
+    border-right: 1px solid var(--hint-border);
+    border-bottom: 1px solid var(--hint-border);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  &.prime-hint-below {
+    transform: translateY(-4px) scale(0.96);
+
+    &:after {
+      top: -5px;
+      border-left: 1px solid var(--hint-border);
+      border-top: 1px solid var(--hint-border);
+      transform: translateX(-50%) rotate(45deg);
+    }
+  }
+
+  &.prime-hint-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.prime-hint-title {
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hint-muted);
+  margin-bottom: 5px;
+  line-height: 1.2;
+}
+
+.prime-hint-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.prime-hint-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.prime-hint-prime {
+  font-weight: bold;
+  color: var(--hint-text);
+}
+
+.prime-hint-add {
+  color: var(--hint-muted);
+}
+
+.prime-hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--tile-bg);
+
+  &.tile-color-base { background: var(--tile-bg); }
+  &.tile-color-low  { background: var(--tile-low-bg); }
+  &.tile-color-p1   { background: var(--tile-p1-bg); }
+  &.tile-color-p2   { background: var(--tile-p2-bg); }
+  &.tile-color-p3   { background: var(--tile-p3-bg); }
+  &.tile-color-p4   { background: var(--tile-p4-bg); }
+  &.tile-color-p5   { background: var(--tile-p5-bg); }
+  &.tile-color-p6   { background: var(--tile-p6-bg); }
+  &.tile-color-p7   { background: var(--tile-p7-bg); }
+  &.tile-color-p8   { background: var(--tile-p8-bg); }
+  &.tile-color-win  { background: var(--tile-win-bg); }
 }
 
 .game-controls {
@@ -805,5 +940,20 @@ hr {
     width: 100%;
     padding: 0;
     margin-top: 0;
+  }
+
+  .prime-hint {
+    min-width: 118px;
+    padding: 7px 10px;
+  }
+
+  .prime-hint-title {
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+
+  .prime-hint-item {
+    font-size: 13px;
+    gap: 5px;
   }
 }

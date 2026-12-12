@@ -9,12 +9,16 @@ function GameManager(size, InputManager, Actuator, StorageManager) {
   this.inputManager.on("move", this.move.bind(this));
   this.inputManager.on("restart", this.restart.bind(this));
   this.inputManager.on("keepPlaying", this.keepPlaying.bind(this));
+  this.inputManager.on("tileHold", this.showTileHint.bind(this));
+  this.inputManager.on("tileHoldRelease", this.releaseTileHint.bind(this));
+  this.inputManager.on("dismissHint", this.dismissTileHint.bind(this));
 
   this.setup();
 }
 
 // Restart the game
 GameManager.prototype.restart = function () {
+  this.actuator.hidePrimeHint();
   this.storageManager.clearGameState();
   this.actuator.continueGame(); // Clear the game won/lost message
   this.setup();
@@ -22,8 +26,30 @@ GameManager.prototype.restart = function () {
 
 // Keep playing after winning (allows going over 2048)
 GameManager.prototype.keepPlaying = function () {
+  this.actuator.hidePrimeHint();
   this.keepPlaying = true;
   this.actuator.continueGame(); // Clear the game won/lost message
+};
+
+// Show next reachable prime merge targets for a long-pressed tile
+GameManager.prototype.showTileHint = function (position) {
+  if (this.isGameTerminated()) return;
+
+  var tile = this.grid.cellContent(position);
+  if (!tile) return;
+
+  var hints = getNextReachablePrimes(tile.value, 5);
+  this.actuator.showPrimeHint(tile, hints);
+};
+
+// Start the transient auto-hide timer once the user releases the long-press
+GameManager.prototype.releaseTileHint = function () {
+  this.actuator.scheduleHidePrimeHint(3000);
+};
+
+// Immediately hide any active prime hint popover
+GameManager.prototype.dismissTileHint = function () {
+  this.actuator.hidePrimeHint();
 };
 
 // Return true if the game is lost, or has won and the user hasn't kept playing
@@ -130,6 +156,8 @@ GameManager.prototype.moveTile = function (tile, cell) {
 GameManager.prototype.move = function (direction) {
   // 0: up, 1: right, 2: down, 3: left
   var self = this;
+
+  this.actuator.hidePrimeHint();
 
   if (this.isGameTerminated()) return; // Don't do anything if the game's over
 
@@ -284,19 +312,50 @@ GameManager.prototype.tileMatchesAvailable = function () {
 
 function isPrime(n) {
    // If n is less than 2 or not an integer then by definition cannot be prime.
-   if (n < 2) {return false}
-   if (n != Math.round(n)) {return false}
+   if (n < 2) {return false;}
+   if (n != Math.round(n)) {return false;}
 
-   // Now assume that n is prime, we will try to prove that it is not.
-   var isPrime = true;
-
-   // Now check every whole number from 2 to the square root of n. If any of these divides n exactly, n cannot be prime.
+   // Check every whole number from 2 to the square root of n. If any divides n, n cannot be prime.
    for (var i = 2; i <= Math.sqrt(n); i++) {
-      if (n % i == 0) {isPrime = false}
+      if (n % i == 0) {return false;}
    }
 
-   // Finally return whether n is prime or not.
-   return isPrime;
+   return true;
+}
+
+// A value can appear on a tile iff stripping all factors of 2 leaves 1 or a prime
+// (tiles spawn as 1/2, prime-merges produce primes, and equal-merges double).
+function isReachableTileValue(n) {
+  if (n < 1 || n !== Math.round(n)) return false;
+
+  while (n % 2 === 0) {
+    n = n / 2;
+  }
+
+  return n === 1 || isPrime(n);
+}
+
+// Return up to `count` primes strictly greater than `value` whose needed
+// merge addend (`prime - value`) is a reachable tile value.
+function getNextReachablePrimes(value, count) {
+  var results = [];
+  var targetCount = count || 5;
+  var candidate = value + 1;
+  var maxChecks = 10000;
+  var checks = 0;
+
+  while (results.length < targetCount && checks < maxChecks) {
+    if (isPrime(candidate)) {
+      var needed = candidate - value;
+      if (isReachableTileValue(needed)) {
+        results.push({ prime: candidate, needed: needed });
+      }
+    }
+    candidate++;
+    checks++;
+  }
+
+  return results;
 }
 
 GameManager.prototype.positionsEqual = function (first, second) {

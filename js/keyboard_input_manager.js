@@ -6,10 +6,12 @@ function KeyboardInputManager() {
     this.eventTouchstart    = "MSPointerDown";
     this.eventTouchmove     = "MSPointerMove";
     this.eventTouchend      = "MSPointerUp";
+    this.eventTouchcancel   = "MSPointerCancel";
   } else {
     this.eventTouchstart    = "touchstart";
     this.eventTouchmove     = "touchmove";
     this.eventTouchend      = "touchend";
+    this.eventTouchcancel   = "touchcancel";
   }
 
   this.listen();
@@ -55,6 +57,8 @@ KeyboardInputManager.prototype.listen = function () {
                     event.shiftKey;
     var mapped    = map[event.which];
 
+    self.emit("dismissHint");
+
     if (!modifiers) {
       if (mapped !== undefined) {
         event.preventDefault();
@@ -73,15 +77,45 @@ KeyboardInputManager.prototype.listen = function () {
   this.bindButtonPress(".restart-button", this.restart);
   this.bindButtonPress(".keep-playing-button", this.keepPlaying);
 
-  // Respond to swipe events
+  // Respond to swipe and long-press events
+  var HOLD_DELAY_MS = 400;
+  var MOVE_TOLERANCE = 10;
   var touchStartClientX, touchStartClientY;
+  var mouseStartX = 0, mouseStartY = 0;
+  var holdTimer = null;
+  var longPressTriggered = false;
+  var mouseDownActive = false;
+  var lastTouchTime = 0;
   var gameContainer = document.getElementsByClassName("game-container")[0];
+
+  function cancelHold() {
+    if (holdTimer !== null) {
+      window.clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+  }
+
+  function startHold(tilePos) {
+    cancelHold();
+    if (!tilePos) return;
+
+    holdTimer = window.setTimeout(function () {
+      holdTimer = null;
+      longPressTriggered = true;
+      self.emit("tileHold", tilePos);
+    }, HOLD_DELAY_MS);
+  }
 
   gameContainer.addEventListener(this.eventTouchstart, function (event) {
     if ((!window.navigator.msPointerEnabled && event.touches.length > 1) ||
         event.targetTouches > 1) {
+      cancelHold();
       return; // Ignore if touching with more than 1 finger
     }
+
+    lastTouchTime = Date.now();
+    self.emit("dismissHint");
+    longPressTriggered = false;
 
     if (window.navigator.msPointerEnabled) {
       touchStartClientX = event.pageX;
@@ -91,17 +125,45 @@ KeyboardInputManager.prototype.listen = function () {
       touchStartClientY = event.touches[0].clientY;
     }
 
+    startHold(self.findTilePosition(event.target, gameContainer));
+
     event.preventDefault();
   });
 
   gameContainer.addEventListener(this.eventTouchmove, function (event) {
     event.preventDefault();
+
+    if (holdTimer !== null) {
+      var currentX, currentY;
+      if (window.navigator.msPointerEnabled) {
+        currentX = event.pageX;
+        currentY = event.pageY;
+      } else if (event.touches && event.touches.length > 0) {
+        currentX = event.touches[0].clientX;
+        currentY = event.touches[0].clientY;
+      } else {
+        return;
+      }
+
+      if (Math.max(Math.abs(currentX - touchStartClientX),
+                   Math.abs(currentY - touchStartClientY)) > MOVE_TOLERANCE) {
+        cancelHold();
+      }
+    }
   });
 
   gameContainer.addEventListener(this.eventTouchend, function (event) {
     if ((!window.navigator.msPointerEnabled && event.touches.length > 0) ||
         event.targetTouches > 0) {
       return; // Ignore if still touching with one or more fingers
+    }
+
+    cancelHold();
+
+    if (longPressTriggered) {
+      longPressTriggered = false;
+      self.emit("tileHoldRelease");
+      return;
     }
 
     var touchEndClientX, touchEndClientY;
@@ -120,11 +182,100 @@ KeyboardInputManager.prototype.listen = function () {
     var dy = touchEndClientY - touchStartClientY;
     var absDy = Math.abs(dy);
 
-    if (Math.max(absDx, absDy) > 10) {
+    if (Math.max(absDx, absDy) > MOVE_TOLERANCE) {
       // (right : left) : (down : up)
       self.emit("move", absDx > absDy ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
     }
   });
+
+  gameContainer.addEventListener(this.eventTouchcancel, function () {
+    cancelHold();
+    if (longPressTriggered) {
+      longPressTriggered = false;
+      self.emit("tileHoldRelease");
+    }
+  });
+
+  // Desktop mouse press-and-hold on a tile
+  gameContainer.addEventListener("mousedown", function (event) {
+    if (event.button !== 0 || Date.now() - lastTouchTime < 500) {
+      return;
+    }
+
+    self.emit("dismissHint");
+    longPressTriggered = false;
+
+    var tilePos = self.findTilePosition(event.target, gameContainer);
+    if (tilePos) {
+      mouseDownActive = true;
+      mouseStartX = event.clientX;
+      mouseStartY = event.clientY;
+      startHold(tilePos);
+    }
+  });
+
+  document.addEventListener("mousemove", function (event) {
+    if (!mouseDownActive || holdTimer === null) return;
+
+    if (Math.max(Math.abs(event.clientX - mouseStartX),
+                 Math.abs(event.clientY - mouseStartY)) > MOVE_TOLERANCE) {
+      cancelHold();
+      mouseDownActive = false;
+    }
+  });
+
+  document.addEventListener("mouseup", function () {
+    if (!mouseDownActive && !longPressTriggered) return;
+
+    cancelHold();
+    mouseDownActive = false;
+
+    if (longPressTriggered) {
+      longPressTriggered = false;
+      self.emit("tileHoldRelease");
+    }
+  });
+
+  // Prevent native long-press context menu over the game board
+  gameContainer.addEventListener("contextmenu", function (event) {
+    event.preventDefault();
+  });
+
+  // Dismiss hint when tapping or clicking outside the board, or resizing
+  document.addEventListener("mousedown", function (event) {
+    if (!gameContainer.contains(event.target)) {
+      self.emit("dismissHint");
+    }
+  });
+
+  document.addEventListener(this.eventTouchstart, function (event) {
+    if (!gameContainer.contains(event.target)) {
+      self.emit("dismissHint");
+    }
+  });
+
+  window.addEventListener("resize", function () {
+    self.emit("dismissHint");
+  });
+};
+
+KeyboardInputManager.prototype.findTilePosition = function (target, container) {
+  var el = target;
+  while (el && el !== container) {
+    if (el.classList && el.classList.contains("game-message")) {
+      return null;
+    }
+    if (el.classList && el.classList.contains("tile")) {
+      var x = parseInt(el.getAttribute("data-x"), 10);
+      var y = parseInt(el.getAttribute("data-y"), 10);
+      if (!isNaN(x) && !isNaN(y)) {
+        return { x: x, y: y };
+      }
+      return null;
+    }
+    el = el.parentNode;
+  }
+  return null;
 };
 
 KeyboardInputManager.prototype.restart = function (event) {

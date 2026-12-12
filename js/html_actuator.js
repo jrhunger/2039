@@ -1,10 +1,14 @@
 function HTMLActuator() {
-  this.tileContainer    = document.querySelector(".tile-container");
-  this.scoreContainer   = document.querySelector(".score-container");
-  this.bestContainer    = document.querySelector(".best-container");
-  this.messageContainer = document.querySelector(".game-message");
+  this.gameContainer      = document.querySelector(".game-container");
+  this.tileContainer      = document.querySelector(".tile-container");
+  this.scoreContainer     = document.querySelector(".score-container");
+  this.bestContainer      = document.querySelector(".best-container");
+  this.messageContainer   = document.querySelector(".game-message");
+  this.primeHintContainer = document.querySelector(".prime-hint");
 
-  this.score = 0;
+  this.score          = 0;
+  this.hintHideTimer  = null;
+  this.hintTargetTile = null;
 }
 
 HTMLActuator.prototype.actuate = function (grid, metadata) {
@@ -71,6 +75,8 @@ HTMLActuator.prototype.addTile = function (tile) {
   }
 
   this.applyClasses(wrapper, classes);
+  wrapper.setAttribute("data-x", tile.x);
+  wrapper.setAttribute("data-y", tile.y);
 
   inner.classList.add("tile-inner");
   inner.textContent = tile.value;
@@ -84,6 +90,8 @@ HTMLActuator.prototype.addTile = function (tile) {
   } else if (tile.mergedFrom) {
     classes.push("tile-merged");
     this.applyClasses(wrapper, classes);
+  wrapper.setAttribute("data-x", tile.x);
+  wrapper.setAttribute("data-y", tile.y);
 
     // Render the tiles that merged
     tile.mergedFrom.forEach(function (merged) {
@@ -92,6 +100,8 @@ HTMLActuator.prototype.addTile = function (tile) {
   } else {
     classes.push("tile-new");
     this.applyClasses(wrapper, classes);
+  wrapper.setAttribute("data-x", tile.x);
+  wrapper.setAttribute("data-y", tile.y);
   }
 
   // Add the inner part of the tile to the wrapper
@@ -163,4 +173,121 @@ HTMLActuator.prototype.clearMessage = function () {
   // IE only takes one value to remove at a time.
   this.messageContainer.classList.remove("game-won");
   this.messageContainer.classList.remove("game-over");
+};
+
+HTMLActuator.prototype.showPrimeHint = function (tile, hints) {
+  if (!this.primeHintContainer || !this.gameContainer || !hints || !hints.length) {
+    return;
+  }
+
+  this.hidePrimeHint();
+
+  var selector = '.tile[data-x="' + tile.x + '"][data-y="' + tile.y + '"]';
+  var matches = this.tileContainer.querySelectorAll(selector);
+  if (!matches.length) return;
+
+  var tileEl = matches[matches.length - 1];
+  tileEl.classList.add("tile-hint-target");
+  this.hintTargetTile = tileEl;
+
+  this.clearContainer(this.primeHintContainer);
+
+  var title = document.createElement("div");
+  title.className = "prime-hint-title";
+  title.textContent = "From " + tile.value;
+  this.primeHintContainer.appendChild(title);
+
+  var list = document.createElement("ul");
+  list.className = "prime-hint-list";
+
+  for (var i = 0; i < hints.length; i++) {
+    var hint = hints[i];
+    var item = document.createElement("li");
+    item.className = "prime-hint-item";
+
+    var dot = document.createElement("span");
+    dot.className = "prime-hint-dot " + this.colorClass(hint.prime);
+
+    var primeSpan = document.createElement("span");
+    primeSpan.className = "prime-hint-prime";
+    primeSpan.textContent = hint.prime;
+
+    var addSpan = document.createElement("span");
+    addSpan.className = "prime-hint-add";
+    addSpan.textContent = "(+" + hint.needed + ")";
+
+    item.appendChild(dot);
+    item.appendChild(primeSpan);
+    item.appendChild(addSpan);
+    list.appendChild(item);
+  }
+
+  this.primeHintContainer.appendChild(list);
+
+  var containerRect = this.gameContainer.getBoundingClientRect();
+  var tileRect = tileEl.getBoundingClientRect();
+  var popoverWidth = this.primeHintContainer.offsetWidth;
+  var popoverHeight = this.primeHintContainer.offsetHeight;
+  var edgePadding = 8;
+  var gap = 10;
+
+  var tileCenterX = (tileRect.left - containerRect.left) + (tileRect.width / 2);
+  var left = tileCenterX - (popoverWidth / 2);
+  var maxLeft = containerRect.width - popoverWidth - edgePadding;
+  if (left < edgePadding) left = edgePadding;
+  if (left > maxLeft) left = Math.max(edgePadding, maxLeft);
+
+  var placeBelow = (tile.y === 0) || (tileRect.top - popoverHeight - gap - 4 < 0);
+  var top = placeBelow
+    ? (tileRect.bottom - containerRect.top) + gap
+    : (tileRect.top - containerRect.top) - popoverHeight - gap;
+
+  var arrowLeft = tileCenterX - left;
+  var minArrow = 14;
+  var maxArrow = Math.max(minArrow, popoverWidth - 14);
+  if (arrowLeft < minArrow) arrowLeft = minArrow;
+  if (arrowLeft > maxArrow) arrowLeft = maxArrow;
+
+  this.primeHintContainer.style.left = Math.round(left) + "px";
+  this.primeHintContainer.style.top = Math.round(top) + "px";
+  this.primeHintContainer.style.setProperty("--hint-arrow-left", Math.round(arrowLeft) + "px");
+  this.primeHintContainer.classList.remove("prime-hint-above");
+  this.primeHintContainer.classList.remove("prime-hint-below");
+  this.primeHintContainer.classList.add(placeBelow ? "prime-hint-below" : "prime-hint-above");
+  this.primeHintContainer.setAttribute("aria-hidden", "false");
+  this.primeHintContainer.classList.add("prime-hint-visible");
+};
+
+HTMLActuator.prototype.scheduleHidePrimeHint = function (delayMs) {
+  var self = this;
+  if (!this.primeHintContainer ||
+      !this.primeHintContainer.classList.contains("prime-hint-visible")) {
+    return;
+  }
+
+  if (this.hintHideTimer !== null) {
+    window.clearTimeout(this.hintHideTimer);
+  }
+
+  this.hintHideTimer = window.setTimeout(function () {
+    self.hintHideTimer = null;
+    self.hidePrimeHint();
+  }, delayMs || 3000);
+};
+
+HTMLActuator.prototype.hidePrimeHint = function () {
+  if (this.hintHideTimer !== null) {
+    window.clearTimeout(this.hintHideTimer);
+    this.hintHideTimer = null;
+  }
+
+  if (this.hintTargetTile) {
+    this.hintTargetTile.classList.remove("tile-hint-target");
+    this.hintTargetTile = null;
+  }
+
+  if (this.primeHintContainer) {
+    this.primeHintContainer.classList.remove("prime-hint-visible");
+    this.primeHintContainer.setAttribute("aria-hidden", "true");
+  }
 };
