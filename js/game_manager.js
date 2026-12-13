@@ -1,10 +1,11 @@
-function GameManager(size, InputManager, Actuator, StorageManager) {
-  this.size           = size; // Size of the grid
-  this.inputManager   = new InputManager;
-  this.storageManager = new StorageManager;
-  this.actuator       = new Actuator;
+function GameManager(size, InputManager, Actuator, StorageManager, achievementManager) {
+  this.size               = size; // Size of the grid
+  this.inputManager       = new InputManager;
+  this.storageManager     = new StorageManager;
+  this.actuator           = new Actuator;
+  this.achievementManager = achievementManager || new AchievementManager(this.storageManager);
 
-  this.startTiles     = 2;
+  this.startTiles         = 2;
 
   this.inputManager.on("move", this.move.bind(this));
   this.inputManager.on("restart", this.restart.bind(this));
@@ -52,6 +53,16 @@ GameManager.prototype.dismissTileHint = function () {
   this.actuator.hidePrimeHint();
 };
 
+// Pause or resume gameplay input (e.g. while Achievements page is open)
+GameManager.prototype.setInputPaused = function (paused) {
+  if (paused) {
+    this.actuator.hidePrimeHint();
+  }
+  if (this.inputManager && this.inputManager.setInputPaused) {
+    this.inputManager.setInputPaused(paused);
+  }
+};
+
 // Return true if the game is lost, or has won and the user hasn't kept playing
 GameManager.prototype.isGameTerminated = function () {
   return this.over || (this.won && !this.keepPlaying);
@@ -80,8 +91,26 @@ GameManager.prototype.setup = function () {
     this.addStartTiles();
   }
 
+  // Silently record tiles already present on the board (existing save or initial spawn)
+  this.syncBoardAchievementsSilent();
+
   // Update the actuator
   this.actuate();
+};
+
+GameManager.prototype.syncBoardAchievementsSilent = function () {
+  if (!this.achievementManager) return;
+
+  var values = [];
+  this.grid.eachCell(function (x, y, tile) {
+    if (tile) {
+      values.push(tile.value);
+    }
+  });
+
+  if (values.length > 0) {
+    this.achievementManager.recordValues(values, true);
+  }
 };
 
 // Set up the initial tiles to start the game with
@@ -98,11 +127,13 @@ GameManager.prototype.addRandomTile = function () {
     var tile = new Tile(this.grid.randomAvailableCell(), value);
 
     this.grid.insertTile(tile);
+    return tile;
   }
+  return null;
 };
 
 // Sends the updated grid to the actuator
-GameManager.prototype.actuate = function () {
+GameManager.prototype.actuate = function (newAchievements) {
   if (this.storageManager.getBestScore() < this.score) {
     this.storageManager.setBestScore(this.score);
   }
@@ -115,11 +146,12 @@ GameManager.prototype.actuate = function () {
   }
 
   this.actuator.actuate(this.grid, {
-    score:      this.score,
-    over:       this.over,
-    won:        this.won,
-    bestScore:  this.storageManager.getBestScore(),
-    terminated: this.isGameTerminated()
+    score:           this.score,
+    over:            this.over,
+    won:             this.won,
+    bestScore:       this.storageManager.getBestScore(),
+    terminated:      this.isGameTerminated(),
+    newAchievements: newAchievements || []
   });
 
 };
@@ -163,9 +195,10 @@ GameManager.prototype.move = function (direction) {
 
   var cell, tile;
 
-  var vector     = this.getVector(direction);
-  var traversals = this.buildTraversals(vector);
-  var moved      = false;
+  var vector        = this.getVector(direction);
+  var traversals    = this.buildTraversals(vector);
+  var moved         = false;
+  var createdValues = [];
 
   // Save the current tile positions and remove merger information
   this.prepareTiles();
@@ -193,6 +226,7 @@ GameManager.prototype.move = function (direction) {
 
           // Update the score
           self.score += merged.value;
+          createdValues.push(merged.value);
 
           // The mighty 2048 tile
           if (merged.value === 2048) self.won = true;
@@ -208,6 +242,7 @@ GameManager.prototype.move = function (direction) {
 
           // Update the score
           self.score += merged.value;
+          createdValues.push(merged.value);
 
           // The mighty 2048 tile
           if (merged.value >= 2048) self.won = true;
@@ -223,13 +258,20 @@ GameManager.prototype.move = function (direction) {
   });
 
   if (moved) {
-    this.addRandomTile();
+    var spawnedTile = this.addRandomTile();
+    if (spawnedTile) {
+      createdValues.push(spawnedTile.value);
+    }
+
+    var newAchievements = this.achievementManager
+      ? this.achievementManager.recordValues(createdValues, false)
+      : [];
 
     if (!this.movesAvailable()) {
       this.over = true; // Game over!
     }
 
-    this.actuate();
+    this.actuate(newAchievements);
   }
 };
 

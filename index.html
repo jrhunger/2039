@@ -36,79 +36,118 @@
       </div>
     </div>
 
-    <div class="above-game">
-	    <p class="game-intro">Join the numbers and get to the <strong>2039 tile!</strong><br>(or something higher)</p>
-      <div class="game-controls">
-        <a class="restart-button">New Game</a>
-        <button type="button" class="theme-toggle" aria-pressed="false">Dark Mode</button>
+    <div class="play-view">
+      <div class="above-game">
+        <p class="game-intro">Join the numbers and get to the <strong>2039 tile!</strong><br>(or something higher)</p>
+        <div class="game-controls">
+          <a class="restart-button">New Game</a>
+          <div class="achievements-button-wrap">
+            <button type="button" class="achievements-button">Achievements</button>
+            <div class="achievement-toast-anchor" aria-live="polite" aria-atomic="false"></div>
+          </div>
+          <button type="button" class="theme-toggle" aria-pressed="false">Dark Mode</button>
+        </div>
+      </div>
+
+      <div class="game-container">
+        <div class="game-message">
+          <p></p>
+          <div class="lower">
+            <a class="keep-playing-button">Keep going</a>
+            <a class="retry-button">Try again</a>
+          </div>
+        </div>
+
+        <div class="grid-container">
+          <div class="grid-row">
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+          </div>
+          <div class="grid-row">
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+          </div>
+          <div class="grid-row">
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+          </div>
+          <div class="grid-row">
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+          </div>
+        </div>
+
+        <div class="tile-container">
+
+        </div>
+
+        <div class="prime-hint" role="status" aria-live="polite" aria-hidden="true"></div>
+      </div>
+
+      <div class="game-info">
+        <details class="info-section">
+          <summary>How to play</summary>
+          <p>
+            Use your <strong>arrow keys</strong> to move the tiles. When two tiles with the same number (or...?) touch, they <strong>merge into one!</strong>
+          </p>
+          <p>
+            <strong>Long-press</strong> any tile to preview the next reachable primes above it and how much you need to merge.
+          </p>
+        </details>
+
+        <details class="info-section">
+          <summary>Credits</summary>
+          <p>
+            <strong class="important">Note:</strong> This is a derivative of the official version of 2048 at <a href="http://git.io/2048">http://git.io/2048.</a>
+          </p>
+          <p>
+            Created by <a href="http://gabrielecirulli.com" target="_blank">Gabriele Cirulli.</a> Based on <a href="https://itunes.apple.com/us/app/1024!/id823499224" target="_blank">1024 by Veewo Studio</a> and conceptually similar to <a href="http://asherv.com/threes/" target="_blank">Threes by Asher Vollmer.</a><br>
+            (and hacked by the <a href="http://gangstagrass.com">Gangstagrass</a> posse)
+          </p>
+        </details>
       </div>
     </div>
 
-    <div class="game-container">
-      <div class="game-message">
-        <p></p>
-        <div class="lower">
-	        <a class="keep-playing-button">Keep going</a>
-          <a class="retry-button">Try again</a>
+    <section class="achievements-view" aria-label="Achievements" hidden>
+      <div class="achievements-header">
+        <div class="achievements-heading">
+          <h2 class="achievements-title">Achievements</h2>
+          <p class="achievements-summary"></p>
         </div>
+        <button type="button" class="achievements-back-button">Back to Game</button>
       </div>
 
-      <div class="grid-container">
-        <div class="grid-row">
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
+      <div class="achievements-section">
+        <div class="achievements-section-header">
+          <h3>Tile Color Tiers</h3>
         </div>
-        <div class="grid-row">
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-        </div>
-        <div class="grid-row">
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-        </div>
-        <div class="grid-row">
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-          <div class="grid-cell"></div>
-        </div>
+        <div class="achievements-milestones-grid"></div>
       </div>
 
-      <div class="tile-container">
-
+      <div class="achievements-section">
+        <div class="achievements-section-header">
+          <h3>Prime Numbers</h3>
+          <span class="achievements-section-meta achievements-primes-meta"></span>
+        </div>
+        <div class="achievements-number-grid achievements-primes-grid"></div>
       </div>
 
-      <div class="prime-hint" role="status" aria-live="polite" aria-hidden="true"></div>
-    </div>
-
-    <div class="game-info">
-      <details class="info-section">
-        <summary>How to play</summary>
-        <p>
-          Use your <strong>arrow keys</strong> to move the tiles. When two tiles with the same number (or...?) touch, they <strong>merge into one!</strong>
-        </p>
-        <p>
-          <strong>Long-press</strong> any tile to preview the next reachable primes above it and how much you need to merge.
-        </p>
-      </details>
-
-      <details class="info-section">
-        <summary>Credits</summary>
-        <p>
-          <strong class="important">Note:</strong> This is a derivative of the official version of 2048 at <a href="http://git.io/2048">http://git.io/2048.</a>
-        </p>
-        <p>
-          Created by <a href="http://gabrielecirulli.com" target="_blank">Gabriele Cirulli.</a> Based on <a href="https://itunes.apple.com/us/app/1024!/id823499224" target="_blank">1024 by Veewo Studio</a> and conceptually similar to <a href="http://asherv.com/threes/" target="_blank">Threes by Asher Vollmer.</a><br>
-          (and hacked by the <a href="http://gangstagrass.com">Gangstagrass</a> posse)
-        </p>
-      </details>
-    </div>
+      <div class="achievements-section">
+        <div class="achievements-section-header">
+          <h3>Non-Primes</h3>
+          <span class="achievements-section-meta achievements-composites-meta"></span>
+        </div>
+        <div class="achievements-number-grid achievements-composites-grid"></div>
+      </div>
+    </section>
   </div>
 
   <script src="js/bind_polyfill.js"></script>
@@ -119,6 +158,8 @@
   <script src="js/grid.js"></script>
   <script src="js/tile.js"></script>
   <script src="js/local_storage_manager.js"></script>
+  <script src="js/achievement_manager.js"></script>
+  <script src="js/achievements_view.js"></script>
   <script src="js/theme_manager.js"></script>
   <script src="js/game_manager.js"></script>
   <script src="js/application.js"></script>

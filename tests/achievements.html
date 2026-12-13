@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>2039 — Achievements Test</title>
+
+  <link href="../style/main.css" rel="stylesheet" type="text/css">
+  <script>
+    (function () {
+      try {
+        var theme = window.localStorage.getItem("theme");
+        if (theme === "dark" || theme === "light") {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    .test-results {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 5px;
+      background: var(--achievement-locked-bg);
+      border: 1px solid var(--achievement-locked-border);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .test-results strong.pass { color: #2e8b57; }
+    .test-results strong.fail { color: #d94336; }
+    .test-results ul { margin: 8px 0 0; padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="heading">
+      <h1 class="title">2039</h1>
+    </div>
+
+    <div class="above-game">
+      <p class="game-intro">Achievements unit checks &amp; expanded grid preview.<br><a href="../index.html">Back to 2039</a></p>
+      <div class="game-controls">
+        <button type="button" class="theme-toggle" aria-pressed="false">Dark Mode</button>
+      </div>
+    </div>
+
+    <div class="test-results" id="test-results">Running assertions...</div>
+
+    <section class="achievements-view" aria-label="Achievements preview">
+      <div class="achievements-header">
+        <div class="achievements-heading">
+          <h2 class="achievements-title">Achievements</h2>
+          <p class="achievements-summary"></p>
+        </div>
+      </div>
+
+      <div class="achievements-section">
+        <div class="achievements-section-header">
+          <h3>Tile Color Tiers</h3>
+        </div>
+        <div class="achievements-milestones-grid"></div>
+      </div>
+
+      <div class="achievements-section">
+        <div class="achievements-section-header">
+          <h3>Prime Numbers</h3>
+          <span class="achievements-section-meta achievements-primes-meta"></span>
+        </div>
+        <div class="achievements-number-grid achievements-primes-grid"></div>
+      </div>
+
+      <div class="achievements-section">
+        <div class="achievements-section-header">
+          <h3>Non-Primes</h3>
+          <span class="achievements-section-meta achievements-composites-meta"></span>
+        </div>
+        <div class="achievements-number-grid achievements-composites-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../js/local_storage_manager.js"></script>
+  <script src="../js/game_manager.js"></script>
+  <script src="../js/achievement_manager.js"></script>
+  <script src="../js/achievements_view.js"></script>
+  <script src="../js/theme_manager.js"></script>
+  <script>
+    window.requestAnimationFrame(function () {
+      new ThemeManager(LocalStorageManager);
+
+      function MemoryStorage() {
+        this.data = null;
+      }
+      MemoryStorage.prototype.getAchievements = function () { return this.data; };
+      MemoryStorage.prototype.setAchievements = function (d) { this.data = JSON.parse(JSON.stringify(d)); };
+
+      var checks = [];
+      function assert(name, condition) {
+        checks.push({ name: name, pass: Boolean(condition) });
+      }
+
+      var store = new MemoryStorage();
+      var am = new AchievementManager(store);
+
+      var p0 = am.getPrimeGridEntries();
+      assert("Initial prime grid has 25 primes (2..97)",
+        p0.totalCount === 25 && p0.items[0].value === 2 && p0.items[24].value === 97 && p0.unlockedCount === 0);
+      assert("Initial composite grid is empty",
+        am.getCompositeGridEntries().unlockedCount === 0);
+
+      assert("Value 1 is ignored", am.recordValue(1).length === 0);
+      var u2 = am.recordValue(2);
+      assert("Value 2 unlocks prime 2 only",
+        u2.length === 1 && u2[0].type === "prime" && u2[0].value === 2);
+      var u4 = am.recordValue(4);
+      assert("Value 4 unlocks composite 4 only",
+        u4.length === 1 && u4[0].type === "composite" && u4[0].value === 4);
+      var u8 = am.recordValue(8);
+      assert("Value 8 unlocks composite 8 and composite milestone",
+        u8.length === 2 && u8[0].type === "milestone" && u8[0].id === "composite" && u8[1].value === 8);
+
+      var u139 = am.recordValue(139);
+      assert("Value 139 unlocks prime 139 and p5 milestone",
+        u139.length === 2 && u139[0].type === "milestone" && u139[0].id === "p5" && u139[1].value === 139);
+      var p139 = am.getPrimeGridEntries();
+      var intermediateLocked = true;
+      for (var i = 0; i < p139.items.length; i++) {
+        if (p139.items[i].value > 100 && p139.items[i].value < 139 && p139.items[i].unlocked) {
+          intermediateLocked = false;
+        }
+      }
+      assert("Unlocking 139 expands grid to 34 primes ending in 139 (101..137 unshaded)",
+        p139.totalCount === 34 && p139.limit === 139 && p139.items[33].value === 139 &&
+        p139.items[33].unlocked === true && intermediateLocked);
+      assert("Duplicate 139 does not re-fire", am.recordValue(139).length === 0);
+
+      var boundaryValues = [
+        [11, "p1"], [17, "p2"], [37, "p3"], [67, "p4"],
+        [257, "p6"], [521, "p7"], [1031, "p8"], [2039, "win"]
+      ];
+      var boundariesOk = true;
+      for (var b = 0; b < boundaryValues.length; b++) {
+        var res = am.recordValue(boundaryValues[b][0]);
+        if (!(res.length === 2 && res[0].type === "milestone" && res[0].id === boundaryValues[b][1])) {
+          boundariesOk = false;
+        }
+      }
+      assert("All prime tier milestones unlock at exact boundaries through 2039", boundariesOk);
+
+      var reloaded = new AchievementManager(store);
+      assert("Reloading from storage preserves all 10 milestones, primes, and composites",
+        reloaded.getSummary().milestonesUnlocked === 10 &&
+        reloaded.getSummary().primesUnlocked === 10 &&
+        reloaded.getSummary().compositesUnlocked === 2);
+
+      // Render a realistic mid-game expanded preview (up to 139) for visual inspection
+      var previewStore = new MemoryStorage();
+      var previewManager = new AchievementManager(previewStore);
+      previewManager.recordValues([2, 3, 5, 7, 11, 13, 17, 23, 37, 67, 139, 4, 6, 8, 12, 16, 24], true);
+      var previewView = new AchievementsView(previewManager, null);
+      previewView.render();
+
+      var passed = 0;
+      var resultsEl = document.getElementById("test-results");
+      resultsEl.innerHTML = "";
+      var summary = document.createElement("div");
+      var list = document.createElement("ul");
+
+      for (var c = 0; c < checks.length; c++) {
+        if (checks[c].pass) passed++;
+        var li = document.createElement("li");
+        li.textContent = (checks[c].pass ? "PASS: " : "FAIL: ") + checks[c].name;
+        list.appendChild(li);
+      }
+
+      var status = document.createElement("strong");
+      status.className = passed === checks.length ? "pass" : "fail";
+      status.textContent = passed + " / " + checks.length + " assertions passed";
+      summary.appendChild(status);
+      resultsEl.appendChild(summary);
+      resultsEl.appendChild(list);
+    });
+  </script>
+</body>
+</html>
