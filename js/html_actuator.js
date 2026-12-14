@@ -186,18 +186,10 @@ HTMLActuator.prototype.spawnAchievementIndicator = function (item, index) {
   var badge = document.createElement("div");
   var classes = ["achievement-float"];
 
-  if (item.type === "milestone") {
+  if (item.type === "tile") {
     classes.push("achievement-float-milestone");
     if (item.colorClass) classes.push(item.colorClass);
     badge.textContent = "\u2605 " + item.label;
-  } else if (item.type === "prime") {
-    classes.push("achievement-float-number", "achievement-float-prime");
-    if (item.colorClass) classes.push(item.colorClass);
-    badge.textContent = "Prime " + item.value;
-  } else if (item.type === "composite") {
-    classes.push("achievement-float-number", "achievement-float-composite");
-    if (item.colorClass) classes.push(item.colorClass);
-    badge.textContent = "New " + item.value;
   } else {
     classes.push("achievement-float-number", "achievement-float-overflow");
     badge.textContent = item.label;
@@ -255,37 +247,25 @@ HTMLActuator.prototype.showPrimeHint = function (tile, hints) {
 
   this.clearContainer(this.primeHintContainer);
 
-  var title = document.createElement("div");
-  title.className = "prime-hint-title";
-  title.textContent = "From " + tile.value;
-  this.primeHintContainer.appendChild(title);
-
-  var list = document.createElement("ul");
-  list.className = "prime-hint-list";
+  var seq = document.createElement("div");
+  seq.className = "prime-hint-sequence";
 
   for (var i = 0; i < hints.length; i++) {
+    if (i > 0) {
+      var sep = document.createElement("span");
+      sep.className = "prime-hint-sep";
+      sep.textContent = ", ";
+      seq.appendChild(sep);
+    }
+
     var hint = hints[i];
-    var item = document.createElement("li");
-    item.className = "prime-hint-item";
-
-    var dot = document.createElement("span");
-    dot.className = "prime-hint-dot " + this.colorClass(hint.prime);
-
-    var primeSpan = document.createElement("span");
-    primeSpan.className = "prime-hint-prime";
-    primeSpan.textContent = hint.prime;
-
-    var addSpan = document.createElement("span");
-    addSpan.className = "prime-hint-add";
-    addSpan.textContent = "(+" + hint.needed + ")";
-
-    item.appendChild(dot);
-    item.appendChild(primeSpan);
-    item.appendChild(addSpan);
-    list.appendChild(item);
+    var numEl = document.createElement(hint.current ? "strong" : "span");
+    numEl.className = hint.current ? "prime-hint-num prime-hint-current" : "prime-hint-num";
+    numEl.textContent = hint.value;
+    seq.appendChild(numEl);
   }
 
-  this.primeHintContainer.appendChild(list);
+  this.primeHintContainer.appendChild(seq);
 
   var containerRect = this.gameContainer.getBoundingClientRect();
   var tileRect = tileEl.getBoundingClientRect();

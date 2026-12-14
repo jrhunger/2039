@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>2039 — Achievements Test</title>
+  <title>2584 — Logic &amp; Achievements Test</title>
 
   <link href="../style/main.css" rel="stylesheet" type="text/css">
   <script>
@@ -35,11 +35,11 @@
 <body>
   <div class="container">
     <div class="heading">
-      <h1 class="title">2039</h1>
+      <h1 class="title">2584</h1>
     </div>
 
     <div class="above-game">
-      <p class="game-intro">Achievements unit checks &amp; expanded grid preview.<br><a href="../index.html">Back to 2039</a></p>
+      <p class="game-intro">Fibonacci merge logic, color tiers &amp; Tiles Reached unit checks.<br><a href="../index.html">Back to 2584</a></p>
       <div class="game-controls">
         <button type="button" class="theme-toggle" aria-pressed="false">Dark Mode</button>
       </div>
@@ -57,29 +57,16 @@
 
       <div class="achievements-section">
         <div class="achievements-section-header">
-          <h3>Tile Color Tiers</h3>
+          <h3>Tiles Reached</h3>
+          <span class="achievements-section-meta achievements-tiles-meta"></span>
         </div>
-        <div class="achievements-milestones-grid"></div>
-      </div>
-
-      <div class="achievements-section">
-        <div class="achievements-section-header">
-          <h3>Prime Numbers</h3>
-          <span class="achievements-section-meta achievements-primes-meta"></span>
-        </div>
-        <div class="achievements-number-grid achievements-primes-grid"></div>
-      </div>
-
-      <div class="achievements-section">
-        <div class="achievements-section-header">
-          <h3>Non-Primes</h3>
-          <span class="achievements-section-meta achievements-composites-meta"></span>
-        </div>
-        <div class="achievements-number-grid achievements-composites-grid"></div>
+        <div class="achievements-number-grid achievements-tiles-grid"></div>
       </div>
     </section>
   </div>
 
+  <script src="../js/grid.js"></script>
+  <script src="../js/tile.js"></script>
   <script src="../js/local_storage_manager.js"></script>
   <script src="../js/game_manager.js"></script>
   <script src="../js/achievement_manager.js"></script>
@@ -91,73 +78,157 @@
 
       function MemoryStorage() {
         this.data = null;
+        this.best = 0;
+        this.state = null;
       }
       MemoryStorage.prototype.getAchievements = function () { return this.data; };
       MemoryStorage.prototype.setAchievements = function (d) { this.data = JSON.parse(JSON.stringify(d)); };
+      MemoryStorage.prototype.getBestScore = function () { return this.best; };
+      MemoryStorage.prototype.setBestScore = function (s) { this.best = s; };
+      MemoryStorage.prototype.getGameState = function () { return this.state; };
+      MemoryStorage.prototype.setGameState = function (s) { this.state = JSON.parse(JSON.stringify(s)); };
+      MemoryStorage.prototype.clearGameState = function () { this.state = null; };
 
       var checks = [];
       function assert(name, condition) {
         checks.push({ name: name, pass: Boolean(condition) });
       }
 
+      // 1. Fibonacci helper & strict merge checks
+      var expectedFibs = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584];
+      var actualFibs = getFibonacciUpTo(2584);
+      assert("getFibonacciUpTo(2584) returns all 17 distinct Fibonacci values starting at 1",
+        actualFibs.length === 17 && JSON.stringify(actualFibs) === JSON.stringify(expectedFibs));
+
+      assert("1 + 1 merges to 2 (only allowed double)", canMergeValues(1, 1) === true);
+      assert("Doubles other than 1/1 are strictly forbidden (2+2, 3+3, 4+4, 5+5, 8+8)",
+        !canMergeValues(2, 2) && !canMergeValues(3, 3) && !canMergeValues(4, 4) &&
+        !canMergeValues(5, 5) && !canMergeValues(8, 8) && !canMergeValues(13, 13));
+
+      assert("Consecutive Fibonacci pairs merge in both orders",
+        canMergeValues(1, 2) && canMergeValues(2, 1) &&
+        canMergeValues(2, 3) && canMergeValues(3, 5) &&
+        canMergeValues(5, 8) && canMergeValues(8, 13) &&
+        canMergeValues(987, 1597) && canMergeValues(1597, 2584));
+
+      assert("Non-consecutive Fibonacci pairs do not merge (1+3, 1+5, 2+5, 3+8, 5+13)",
+        !canMergeValues(1, 3) && !canMergeValues(1, 5) && !canMergeValues(2, 5) &&
+        !canMergeValues(3, 8) && !canMergeValues(5, 13));
+
+      // 2. Color tier checks (every Fn from 1..2584 + super)
+      var expectedColors = [
+        [1, "tile-color-f1"], [2, "tile-color-f2"], [3, "tile-color-f3"],
+        [5, "tile-color-f4"], [8, "tile-color-f5"], [13, "tile-color-f6"],
+        [21, "tile-color-f7"], [34, "tile-color-f8"], [55, "tile-color-f9"],
+        [89, "tile-color-f10"], [144, "tile-color-f11"], [233, "tile-color-f12"],
+        [377, "tile-color-f13"], [610, "tile-color-f14"], [987, "tile-color-f15"],
+        [1597, "tile-color-f16"], [2584, "tile-color-win"], [4181, "tile-color-super"]
+      ];
+      var colorsOk = true;
+      for (var cIdx = 0; cIdx < expectedColors.length; cIdx++) {
+        if (getTileColorClass(expectedColors[cIdx][0]) !== expectedColors[cIdx][1]) {
+          colorsOk = false;
+        }
+      }
+      assert("Tile colors shift strictly by Fn starting at 1 through 2584 + super", colorsOk);
+
+      // 3. Long-press Fibonacci sequence hint checks
+      function formatHintSeq(val) {
+        return getFibonacciHintSequence(val).map(function (item) {
+          return item.current ? "*" + item.value + "*" : String(item.value);
+        }).join(", ");
+      }
+      assert("Long-press hint for 1 shows *1*, 2, 3",
+        formatHintSeq(1) === "*1*, 2, 3");
+      assert("Long-press hint for 2 shows 1, 1, *2*, 3, 5",
+        formatHintSeq(2) === "1, 1, *2*, 3, 5");
+      assert("Long-press hint for 3 shows 1, 2, *3*, 5, 8",
+        formatHintSeq(3) === "1, 2, *3*, 5, 8");
+      assert("Long-press hint for 5 shows 2, 3, *5*, 8, 13",
+        formatHintSeq(5) === "2, 3, *5*, 8, 13");
+      assert("Long-press hint for 8 shows 3, 5, *8*, 13, 21",
+        formatHintSeq(8) === "3, 5, *8*, 13, 21");
+
+      // 4. Full GameManager board mechanics check
+      function DummyInput() { this.handlers = {}; }
+      DummyInput.prototype.on = function (ev, cb) { this.handlers[ev] = cb; };
+      function DummyActuator() {}
+      DummyActuator.prototype.actuate = function () {};
+      DummyActuator.prototype.continueGame = function () {};
+      DummyActuator.prototype.hidePrimeHint = function () {};
+
+      var gmStore = new MemoryStorage();
+      var gmAm = new AchievementManager(gmStore);
+      var gm = new GameManager(4, DummyInput, DummyActuator, function () { return gmStore; }, gmAm);
+
+      // Fill board with 2s: no moves available because 2+2 is forbidden
+      gm.grid = new Grid(4);
+      for (var gx = 0; gx < 4; gx++) {
+        for (var gy = 0; gy < 4; gy++) {
+          gm.grid.insertTile(new Tile({ x: gx, y: gy }, 2));
+        }
+      }
+      assert("Board full of 2s has no moves available (2+2 cannot merge)", gm.movesAvailable() === false);
+
+      // Test swipe left on [1, 1, 2, 3] -> [2, 5, _, _] (plus 1 spawned tile elsewhere)
+      gm.grid = new Grid(4);
+      gm.score = 0;
+      gm.over = false;
+      gm.won = false;
+      gm.grid.insertTile(new Tile({ x: 0, y: 0 }, 1));
+      gm.grid.insertTile(new Tile({ x: 1, y: 0 }, 1));
+      gm.grid.insertTile(new Tile({ x: 2, y: 0 }, 2));
+      gm.grid.insertTile(new Tile({ x: 3, y: 0 }, 3));
+      gm.move(3); // left
+      assert("Row [1, 1, 2, 3] swiped left merges to [2, 5] and adds 7 to score",
+        gm.grid.cells[0][0].value === 2 &&
+        gm.grid.cells[1][0].value === 5 &&
+        gm.score === 7);
+
+      // Test winning at 2584 (987 + 1597)
+      gm.grid = new Grid(4);
+      gm.won = false;
+      gm.grid.insertTile(new Tile({ x: 0, y: 0 }, 987));
+      gm.grid.insertTile(new Tile({ x: 1, y: 0 }, 1597));
+      gm.move(3); // left
+      assert("Merging 987 + 1597 creates 2584 and triggers win state",
+        gm.grid.cells[0][0].value === 2584 && gm.won === true);
+
+      // 5. Achievements ("Tiles Reached" only) checks
       var store = new MemoryStorage();
       var am = new AchievementManager(store);
 
-      var p0 = am.getPrimeGridEntries();
-      assert("Initial prime grid has 25 primes (2..97)",
-        p0.totalCount === 25 && p0.items[0].value === 2 && p0.items[24].value === 97 && p0.unlockedCount === 0);
-      assert("Initial composite grid is empty",
-        am.getCompositeGridEntries().unlockedCount === 0);
+      var t0 = am.getTilesReachedEntries();
+      assert("Initial Tiles Reached grid has 17 Fibonacci tiles (1..2584), 0 unlocked",
+        t0.totalCount === 17 && t0.items[0].value === 1 && t0.items[16].value === 2584 && t0.unlockedCount === 0);
 
-      assert("Value 1 is ignored", am.recordValue(1).length === 0);
-      var u2 = am.recordValue(2);
-      assert("Value 2 unlocks prime 2 only",
-        u2.length === 1 && u2[0].type === "prime" && u2[0].value === 2);
-      var u4 = am.recordValue(4);
-      assert("Value 4 unlocks composite 4 only",
-        u4.length === 1 && u4[0].type === "composite" && u4[0].value === 4);
-      var u8 = am.recordValue(8);
-      assert("Value 8 unlocks composite 8 and composite milestone",
-        u8.length === 2 && u8[0].type === "milestone" && u8[0].id === "composite" && u8[1].value === 8);
+      assert("Non-Fibonacci values (4, 6, 7, 10) are ignored",
+        am.recordValues([4, 6, 7, 10]).length === 0);
 
-      var u139 = am.recordValue(139);
-      assert("Value 139 unlocks prime 139 and p5 milestone",
-        u139.length === 2 && u139[0].type === "milestone" && u139[0].id === "p5" && u139[1].value === 139);
-      var p139 = am.getPrimeGridEntries();
-      var intermediateLocked = true;
-      for (var i = 0; i < p139.items.length; i++) {
-        if (p139.items[i].value > 100 && p139.items[i].value < 139 && p139.items[i].unlocked) {
-          intermediateLocked = false;
-        }
-      }
-      assert("Unlocking 139 expands grid to 34 primes ending in 139 (101..137 unshaded)",
-        p139.totalCount === 34 && p139.limit === 139 && p139.items[33].value === 139 &&
-        p139.items[33].unlocked === true && intermediateLocked);
-      assert("Duplicate 139 does not re-fire", am.recordValue(139).length === 0);
+      var u1 = am.recordValue(1);
+      assert("Value 1 unlocks Tile 1", u1.length === 1 && u1[0].type === "tile" && u1[0].value === 1);
+      assert("Duplicate 1 does not re-fire", am.recordValue(1).length === 0);
 
-      var boundaryValues = [
-        [11, "p1"], [17, "p2"], [37, "p3"], [67, "p4"],
-        [257, "p6"], [521, "p7"], [1031, "p8"], [2039, "win"]
-      ];
-      var boundariesOk = true;
-      for (var b = 0; b < boundaryValues.length; b++) {
-        var res = am.recordValue(boundaryValues[b][0]);
-        if (!(res.length === 2 && res[0].type === "milestone" && res[0].id === boundaryValues[b][1])) {
-          boundariesOk = false;
-        }
-      }
-      assert("All prime tier milestones unlock at exact boundaries through 2039", boundariesOk);
+      var u2584 = am.recordValue(2584);
+      assert("Value 2584 unlocks Tile 2584 with tile-color-win",
+        u2584.length === 1 && u2584[0].value === 2584 && u2584[0].colorClass === "tile-color-win");
+
+      var u4181 = am.recordValue(4181);
+      var t4181 = am.getTilesReachedEntries();
+      assert("Reaching 4181 expands Tiles Reached grid to 18 tiles with super color",
+        u4181.length === 1 && u4181[0].colorClass === "tile-color-super" &&
+        t4181.totalCount === 18 && t4181.items[17].value === 4181 && t4181.items[17].unlocked === true);
 
       var reloaded = new AchievementManager(store);
-      assert("Reloading from storage preserves all 10 milestones, primes, and composites",
-        reloaded.getSummary().milestonesUnlocked === 10 &&
-        reloaded.getSummary().primesUnlocked === 10 &&
-        reloaded.getSummary().compositesUnlocked === 2);
+      assert("Reloading from storage preserves all reached tiles and highest tile",
+        reloaded.getSummary().tilesUnlocked === 3 &&
+        reloaded.getSummary().tilesTotal === 18 &&
+        reloaded.getSummary().highestTile === 4181);
 
-      // Render a realistic mid-game expanded preview (up to 139) for visual inspection
+      // Render a mid-game preview for visual inspection
       var previewStore = new MemoryStorage();
       var previewManager = new AchievementManager(previewStore);
-      previewManager.recordValues([2, 3, 5, 7, 11, 13, 17, 23, 37, 67, 139, 4, 6, 8, 12, 16, 24], true);
+      previewManager.recordValues([1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233], true);
       var previewView = new AchievementsView(previewManager, null);
       previewView.render();
 

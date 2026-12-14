@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>2039 — Tile Color Test</title>
+  <title>2584 — Tile Color Test</title>
 
   <link href="../style/main.css" rel="stylesheet" type="text/css">
   <script>
@@ -17,6 +17,19 @@
   </script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    .extra-row {
+      margin-top: 15px;
+      height: 137px;
+    }
+
+    @media screen and (max-width: 520px) {
+      .extra-row {
+        margin-top: 10px;
+        height: 78px;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -25,7 +38,7 @@
     </div>
 
     <div class="above-game">
-      <p class="game-intro">All 12 tile color states in order.<br><a href="../index.html">Back to 2039</a></p>
+      <p class="game-intro">All 18 Fibonacci tile color states in order.<br><a href="../index.html">Back to 2584</a> &middot; <a href="colors.html">Light/Dark Comparison</a></p>
       <div class="game-controls">
         <button type="button" class="theme-toggle" aria-pressed="false">Dark Mode</button>
       </div>
@@ -60,32 +73,54 @@
       </div>
 
       <div class="tile-container">
-        <!-- Row 1: entering (1-2), merged <= 7 (3-7), non-primes >= 8, primes 9..15 -->
-        <div class="tile tile-2 tile-position-1-1 tile-color-base"><div class="tile-inner">2</div></div>
-        <div class="tile tile-5 tile-position-2-1 tile-color-low"><div class="tile-inner">5</div></div>
-        <div class="tile tile-8 tile-position-3-1 tile-color-composite"><div class="tile-inner">8</div></div>
-        <div class="tile tile-11 tile-position-4-1 tile-color-p1"><div class="tile-inner">11</div></div>
+        <!-- Row 1: 1, 2, 3, 5 -->
+        <div class="tile tile-1 tile-position-1-1 tile-color-f1"><div class="tile-inner">1</div></div>
+        <div class="tile tile-2 tile-position-2-1 tile-color-f2"><div class="tile-inner">2</div></div>
+        <div class="tile tile-3 tile-position-3-1 tile-color-f3"><div class="tile-inner">3</div></div>
+        <div class="tile tile-5 tile-position-4-1 tile-color-f4"><div class="tile-inner">5</div></div>
 
-        <!-- Row 2: primes 17..31, 37..61, 67..127, 131..251 -->
-        <div class="tile tile-17 tile-position-1-2 tile-color-p2"><div class="tile-inner">17</div></div>
-        <div class="tile tile-37 tile-position-2-2 tile-color-p3"><div class="tile-inner">37</div></div>
-        <div class="tile tile-67 tile-position-3-2 tile-color-p4"><div class="tile-inner">67</div></div>
-        <div class="tile tile-131 tile-position-4-2 tile-color-p5 tile-digits-3"><div class="tile-inner">131</div></div>
+        <!-- Row 2: 8, 13, 21, 34 -->
+        <div class="tile tile-8 tile-position-1-2 tile-color-f5"><div class="tile-inner">8</div></div>
+        <div class="tile tile-13 tile-position-2-2 tile-color-f6"><div class="tile-inner">13</div></div>
+        <div class="tile tile-21 tile-position-3-2 tile-color-f7"><div class="tile-inner">21</div></div>
+        <div class="tile tile-34 tile-position-4-2 tile-color-f8"><div class="tile-inner">34</div></div>
 
-        <!-- Row 3: primes 257..509, 521..1021, 1031..2029, >= 2039 -->
-        <div class="tile tile-257 tile-position-1-3 tile-color-p6 tile-digits-3"><div class="tile-inner">257</div></div>
-        <div class="tile tile-521 tile-position-2-3 tile-color-p7 tile-digits-3"><div class="tile-inner">521</div></div>
-        <div class="tile tile-1031 tile-position-3-3 tile-color-p8 tile-digits-4"><div class="tile-inner">1031</div></div>
-        <div class="tile tile-2039 tile-position-4-3 tile-color-win tile-digits-4"><div class="tile-inner">2039</div></div>
+        <!-- Row 3: 55, 89, 144, 233 -->
+        <div class="tile tile-55 tile-position-1-3 tile-color-f9"><div class="tile-inner">55</div></div>
+        <div class="tile tile-89 tile-position-2-3 tile-color-f10"><div class="tile-inner">89</div></div>
+        <div class="tile tile-144 tile-position-3-3 tile-color-f11 tile-digits-3"><div class="tile-inner">144</div></div>
+        <div class="tile tile-233 tile-position-4-3 tile-color-f12 tile-digits-3"><div class="tile-inner">233</div></div>
+
+        <!-- Row 4: 377, 610, 987, 1597 -->
+        <div class="tile tile-377 tile-position-1-4 tile-color-f13 tile-digits-3"><div class="tile-inner">377</div></div>
+        <div class="tile tile-610 tile-position-2-4 tile-color-f14 tile-digits-3"><div class="tile-inner">610</div></div>
+        <div class="tile tile-987 tile-position-3-4 tile-color-f15 tile-digits-3"><div class="tile-inner">987</div></div>
+        <div class="tile tile-1597 tile-position-4-4 tile-color-f16 tile-digits-4"><div class="tile-inner">1597</div></div>
+      </div>
+    </div>
+
+    <div class="game-container extra-row">
+      <div class="grid-container">
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+      </div>
+
+      <div class="tile-container">
+        <!-- Row 5: 2584 (win), 4181 (super), 10946 (5 digits) -->
+        <div class="tile tile-2584 tile-position-1-1 tile-color-win tile-digits-4"><div class="tile-inner">2584</div></div>
+        <div class="tile tile-4181 tile-position-2-1 tile-color-super tile-digits-4"><div class="tile-inner">4181</div></div>
+        <div class="tile tile-10946 tile-position-3-1 tile-color-super tile-digits-5"><div class="tile-inner">10946</div></div>
       </div>
     </div>
 
     <p class="game-explanation">
-      <strong class="important">Order:</strong>
-      Row 1: <code>1–2</code> (base), <code>3–7</code> (low), non-primes <code>&ge;8</code> (black), primes <code>9–15</code> &middot;
-      Row 2: primes <code>17–31</code>, <code>37–61</code>, <code>67–127</code>, <code>131–251</code> &middot;
-      Row 3: primes <code>257–509</code>, <code>521–1021</code>, <code>1031–2029</code>, primes <code>&ge;2039</code> (red) &middot;
-      Row 4: empty grid cells.
+      <strong class="important">Fibonacci Progression:</strong>
+      <code>1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597</code>,
+      win tile <code>2584</code>, and super tiles <code>&ge;4181</code>.
     </p>
   </div>
 

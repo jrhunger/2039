@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>2039</title>
+  <title>2584</title>
 
   <link href="style/main.css" rel="stylesheet" type="text/css">
   <script>
@@ -29,7 +29,7 @@
 <body>
   <div class="container">
     <div class="heading">
-      <h1 class="title">2039</h1>
+      <h1 class="title">2584</h1>
       <div class="scores-container">
         <div class="score-container">0</div>
         <div class="best-container">0</div>
@@ -38,7 +38,7 @@
 
     <div class="play-view">
       <div class="above-game">
-        <p class="game-intro">Join the numbers and get to the <strong>2039 tile!</strong><br>(or something higher)</p>
+        <p class="game-intro">Join the numbers and get to the <strong>2584 tile!</strong><br>(or something higher)</p>
         <div class="game-controls">
           <div class="achievements-button-wrap">
             <button type="button" class="achievements-button">Achievements</button>
@@ -102,10 +102,9 @@
           <summary>How to play</summary>
           <ul>
             <li>Use your <strong>arrow keys</strong> (or swipe on mobile) to move the tiles.</li>
-            <li>When two tiles with the same number touch, they <strong>merge into one!</strong></li>
-            <li>Tiles also merge if they add to a <strong>prime number</strong>!</li>
+            <li>Two tiles merge <strong>only if they add up to a Fibonacci number</strong> (1, 2, 3, 5, 8, 13, 21, 34, &hellip;).</li>
             <li>Each merge adds the <strong>new merged tile's value</strong> to your score (multiple merges in one move sum together).</li>
-            <li><strong>Long-press</strong> any tile to preview the next reachable primes above it and how much you need to merge.</li>
+            <li><strong>Long-press</strong> any tile to see its neighbors in the Fibonacci sequence (2 below and 2 above).</li>
           </ul>
         </details>
 
@@ -113,34 +112,25 @@
           <summary>Strategy</summary>
           <h4>How to Start</h4>
           <ol>
-            <li>Swipe up (over and over until that doesn't move)</li>
-            <li>Swipe right once (go to step 1, unless you can't slide right)</li>
-            <li>Swipe left once (go to step 1, unless you can't slide left)</li>
-            <li>Swipe down once and up once (hopefully you never need to do this)</li>
+            <li>Pick a corner (such as top-right) to anchor your highest tile.</li>
+            <li>Build a descending chain of consecutive Fibonacci numbers along that edge (e.g. 89 &rarr; 55 &rarr; 34 &rarr; 21).</li>
+            <li>Avoid moving away from your anchor corner unless you have no other choice.</li>
           </ol>
 
           <h4>Strategy</h4>
           <ul>
-            <li>Keep the highest value tiles in the top row.</li>
-            <li>Keep the top row tiles ordered lowest (left) to highest (right).</li>
-            <li>Keep the top row full at all times.</li>
-            <li>Avoid swiping left if the top row is not full or will merge tiles that make it not full.</li>
-            <li>Never swipe down unless you have to! In which case, swipe down once and then up.</li>
-            <li>Create tiles with even number values all the time. Easiest to make are 2, 4, 6, 10, 14, 28, though 8, 12, and 20 are possible. Two of any prime number can fairly easily be created and merged. <strong>Note:</strong> numbers that can merge with 1 or 2 are hard to maintain (e.g. 2 &rarr; 3, 4 &rarr; 5, 6 &rarr; 7, 10 &rarr; 11, etc.). That's why 8 is difficult to create: two 4s are needed, but a 4 will change to 5 easily. Some numbers are impossible to reach (e.g. 9, 15, etc.).</li>
-            <li>Merge those even number tiles with prime number tiles to create a new prime number tile. <strong>Note:</strong> two prime number tiles cannot merge unless they are the same.</li>
-            <li>The most common difference between successive prime numbers is 6! Make a lot of 6s!</li>
-            <li>If you have an even number tile that doesn't merge quickly, avoid getting that tile isolated in tiles that aren't moving. If it's not moving, it will not have a chance to merge. Almost all of your tiles will be prime numbers.</li>
+            <li>Because only <strong>consecutive Fibonacci numbers</strong> (plus 1 + 1) can merge, two identical tiles (&ge; 2) cannot combine with each other &mdash; avoid letting duplicates block your chain.</li>
+            <li>Keep your chain ordered so a single small merge cascades up through several Fibonacci steps at once.</li>
+            <li>Be mindful of stray 1s and 2s: 1 merges with both 1 and 2, and 2 merges with both 1 and 3.</li>
           </ul>
-          <p>There is also a <a href="https://www.youtube.com/watch?v=iAOcTcfBrxk">Video Tutorial</a> by someone who has scored &gt; 1 million points.</p>
         </details>
 
         <details class="info-section">
           <summary>Credits</summary>
           <ul>
               <li>Source available at <a href="https://github.com/jrhunger/2039">jrhunger/2039</a> (github)</li>
-              <li>Forked from <a href="https://github.com/gabrielecirulli/2048">gabrielecirulli/2048</a> (github) and hacked to 2039 for a <a href="https://gangstagrass.com">Gangstagrass</a> side quest in 2015.</li>
-              <li>Revived in 2026 and polished with the help of AI.</li>
-              <li>Click here for the <a href="og">original gangstagrass</a> no-AI version. High score and game state carry over but it doesn't include the achievements.</li>
+              <li>Fibonacci <strong>2584</strong> variant test branch built on 2039 (forked from <a href="https://github.com/gabrielecirulli/2048">gabrielecirulli/2048</a>).</li>
+              <li>Click here for the <a href="og">original gangstagrass</a> 2039 version.</li>
           </ul>
         </details>
       </div>
@@ -157,25 +147,10 @@
 
       <div class="achievements-section">
         <div class="achievements-section-header">
-          <h3>Tile Color Tiers</h3>
+          <h3>Tiles Reached</h3>
+          <span class="achievements-section-meta achievements-tiles-meta"></span>
         </div>
-        <div class="achievements-milestones-grid"></div>
-      </div>
-
-      <div class="achievements-section">
-        <div class="achievements-section-header">
-          <h3>Prime Numbers</h3>
-          <span class="achievements-section-meta achievements-primes-meta"></span>
-        </div>
-        <div class="achievements-number-grid achievements-primes-grid"></div>
-      </div>
-
-      <div class="achievements-section">
-        <div class="achievements-section-header">
-          <h3>Non-Primes</h3>
-          <span class="achievements-section-meta achievements-composites-meta"></span>
-        </div>
-        <div class="achievements-number-grid achievements-composites-grid"></div>
+        <div class="achievements-number-grid achievements-tiles-grid"></div>
       </div>
     </section>
   </div>

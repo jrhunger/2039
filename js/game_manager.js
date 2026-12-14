@@ -25,21 +25,21 @@ GameManager.prototype.restart = function () {
   this.setup();
 };
 
-// Keep playing after winning (allows going over 2048)
+// Keep playing after winning (allows going over 2584)
 GameManager.prototype.keepPlaying = function () {
   this.actuator.hidePrimeHint();
   this.keepPlaying = true;
   this.actuator.continueGame(); // Clear the game won/lost message
 };
 
-// Show next reachable prime merge targets for a long-pressed tile
+// Show Fibonacci sequence context (2 below, current, 2 above) for a long-pressed tile
 GameManager.prototype.showTileHint = function (position) {
   if (this.isGameTerminated()) return;
 
   var tile = this.grid.cellContent(position);
   if (!tile) return;
 
-  var hints = getNextReachablePrimes(tile.value, 5);
+  var hints = getFibonacciHintSequence(tile.value);
   this.actuator.showPrimeHint(tile, hints);
 };
 
@@ -213,9 +213,9 @@ GameManager.prototype.move = function (direction) {
         var positions = self.findFarthestPosition(cell, vector);
         var next      = self.grid.cellContent(positions.next);
 
-        // Only one merger per row traversal?
-        if (next && (next.value === tile.value) && !next.mergedFrom) {
-          var merged = new Tile(positions.next, tile.value*2 );
+        // Only one merger per row traversal; tiles merge strictly if their sum is a Fibonacci number (no doubles except 1+1)
+        if (next && canMergeValues(tile.value, next.value) && !next.mergedFrom) {
+          var merged = new Tile(positions.next, tile.value + next.value);
           merged.mergedFrom = [tile, next];
 
           self.grid.insertTile(merged);
@@ -228,24 +228,8 @@ GameManager.prototype.move = function (direction) {
           self.score += merged.value;
           createdValues.push(merged.value);
 
-          // The mighty 2048 tile
-          if (merged.value === 2048) self.won = true;
-	} else if (next && isPrime(next.value + tile.value) && !next.mergedFrom) {
-          var merged = new Tile(positions.next, tile.value + next.value );
-          merged.mergedFrom = [tile, next];
-
-          self.grid.insertTile(merged);
-          self.grid.removeTile(tile);
-
-          // Converge the two tiles' positions
-          tile.updatePosition(positions.next);
-
-          // Update the score
-          self.score += merged.value;
-          createdValues.push(merged.value);
-
-          // The mighty 2048 tile
-          if (merged.value >= 2048) self.won = true;
+          // The mighty 2584 tile
+          if (merged.value >= 2584) self.won = true;
         } else {
           self.moveTile(tile, positions.farthest);
         }
@@ -341,7 +325,7 @@ GameManager.prototype.tileMatchesAvailable = function () {
 
           var other  = self.grid.cellContent(cell);
 
-          if (other && ((other.value === tile.value) || (isPrime(other.value + tile.value)))) {
+          if (other && canMergeValues(tile.value, other.value)) {
             return true; // These two tiles can be merged
           }
         }
@@ -352,52 +336,96 @@ GameManager.prototype.tileMatchesAvailable = function () {
   return false;
 };
 
-function isPrime(n) {
-   // If n is less than 2 or not an integer then by definition cannot be prime.
-   if (n < 2) {return false;}
-   if (n != Math.round(n)) {return false;}
+// Distinct Fibonacci sequence starting at 1: 1, 2, 3, 5, 8, 13, 21, ...
+var FIBONACCI_VALUES = [1, 2];
+var FIBONACCI_INDEX  = { 1: 0, 2: 1 };
+var MAX_SAFE_FIB     = 9007199254740991;
 
-   // Check every whole number from 2 to the square root of n. If any divides n, n cannot be prime.
-   for (var i = 2; i <= Math.sqrt(n); i++) {
-      if (n % i == 0) {return false;}
-   }
-
-   return true;
-}
-
-// A value can appear on a tile iff stripping all factors of 2 leaves 1 or a prime
-// (tiles spawn as 1/2, prime-merges produce primes, and equal-merges double).
-function isReachableTileValue(n) {
-  if (n < 1 || n !== Math.round(n)) return false;
-
-  while (n % 2 === 0) {
-    n = n / 2;
+function ensureFibonacciUpTo(limit) {
+  while (FIBONACCI_VALUES[FIBONACCI_VALUES.length - 1] < limit) {
+    var len  = FIBONACCI_VALUES.length;
+    var next = FIBONACCI_VALUES[len - 1] + FIBONACCI_VALUES[len - 2];
+    if (!isFinite(next) || next > MAX_SAFE_FIB) break;
+    FIBONACCI_INDEX[next] = len;
+    FIBONACCI_VALUES.push(next);
   }
-
-  return n === 1 || isPrime(n);
 }
 
-// Return up to `count` primes strictly greater than `value` whose needed
-// merge addend (`prime - value`) is a reachable tile value.
-function getNextReachablePrimes(value, count) {
+function ensureFibonacciCount(count) {
+  while (FIBONACCI_VALUES.length < count) {
+    var len  = FIBONACCI_VALUES.length;
+    var next = FIBONACCI_VALUES[len - 1] + FIBONACCI_VALUES[len - 2];
+    if (!isFinite(next) || next > MAX_SAFE_FIB) break;
+    FIBONACCI_INDEX[next] = len;
+    FIBONACCI_VALUES.push(next);
+  }
+}
+
+function isFibonacci(n) {
+  if (typeof n !== "number" || n < 1 || n !== Math.round(n)) return false;
+  ensureFibonacciUpTo(n);
+  return Object.prototype.hasOwnProperty.call(FIBONACCI_INDEX, n);
+}
+
+function getFibonacciIndex(n) {
+  if (!isFibonacci(n)) return -1;
+  return FIBONACCI_INDEX[n];
+}
+
+function getFibonacciUpTo(limit) {
+  if (typeof limit !== "number" || limit < 1) return [];
+  ensureFibonacciUpTo(limit);
   var results = [];
-  var targetCount = count || 5;
-  var candidate = value + 1;
-  var maxChecks = 10000;
-  var checks = 0;
+  for (var i = 0; i < FIBONACCI_VALUES.length; i++) {
+    if (FIBONACCI_VALUES[i] > limit) break;
+    results.push(FIBONACCI_VALUES[i]);
+  }
+  return results;
+}
 
-  while (results.length < targetCount && checks < maxChecks) {
-    if (isPrime(candidate)) {
-      var needed = candidate - value;
-      if (isReachableTileValue(needed)) {
-        results.push({ prime: candidate, needed: needed });
-      }
-    }
-    candidate++;
-    checks++;
+// Strict Fibonacci merge rule: two tiles merge iff their sum is a Fibonacci
+// number, with no doubles allowed other than 1 + 1 = 2.
+function canMergeValues(a, b) {
+  if (a === b && a !== 1) return false;
+  return isFibonacci(a + b);
+}
+
+// Return the Fibonacci sequence context around `value`: up to 2 numbers below
+// and 2 above, marking `value` as current (e.g. 5 -> 2, 3, *5*, 8, 13;
+// 2 -> 1, 1, *2*, 3, 5; 1 -> *1*, 2, 3).
+function getFibonacciHintSequence(value) {
+  var idx = getFibonacciIndex(value);
+  if (idx < 0) return [];
+
+  ensureFibonacciCount(idx + 3);
+
+  if (idx === 0) {
+    return [
+      { value: 1, current: true },
+      { value: 2, current: false },
+      { value: 3, current: false }
+    ];
   }
 
-  return results;
+  var items = [];
+  if (idx === 1) {
+    items.push({ value: 1, current: false });
+    items.push({ value: 1, current: false });
+  } else {
+    items.push({ value: FIBONACCI_VALUES[idx - 2], current: false });
+    items.push({ value: FIBONACCI_VALUES[idx - 1], current: false });
+  }
+
+  items.push({ value: value, current: true });
+
+  if (FIBONACCI_VALUES[idx + 1] !== undefined) {
+    items.push({ value: FIBONACCI_VALUES[idx + 1], current: false });
+  }
+  if (FIBONACCI_VALUES[idx + 2] !== undefined) {
+    items.push({ value: FIBONACCI_VALUES[idx + 2], current: false });
+  }
+
+  return items;
 }
 
 GameManager.prototype.positionsEqual = function (first, second) {

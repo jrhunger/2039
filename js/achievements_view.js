@@ -8,11 +8,8 @@ function AchievementsView(achievementManager, gameManager) {
   this.openButton       = document.querySelector(".achievements-button");
   this.backButton       = document.querySelector(".achievements-back-button");
   this.summaryEl        = document.querySelector(".achievements-summary");
-  this.milestonesGrid   = document.querySelector(".achievements-milestones-grid");
-  this.primesMeta       = document.querySelector(".achievements-primes-meta");
-  this.primesGrid       = document.querySelector(".achievements-primes-grid");
-  this.compositesMeta   = document.querySelector(".achievements-composites-meta");
-  this.compositesGrid   = document.querySelector(".achievements-composites-grid");
+  this.tilesMeta        = document.querySelector(".achievements-tiles-meta");
+  this.tilesGrid        = document.querySelector(".achievements-tiles-grid");
 
   this.bindEvents();
 }
@@ -92,64 +89,32 @@ AchievementsView.prototype.digitClass = function (value) {
 
 AchievementsView.prototype.render = function () {
   this.renderSummary();
-  this.renderMilestones();
-  this.renderPrimes();
-  this.renderComposites();
+  this.renderTilesReached();
 };
 
 AchievementsView.prototype.renderSummary = function () {
   if (!this.summaryEl) return;
 
   var summary = this.achievementManager.getSummary();
-  this.summaryEl.textContent =
-    summary.milestonesUnlocked + "/" + summary.milestonesTotal + " tiers \u00b7 " +
-    summary.primesUnlocked + " primes \u00b7 " +
-    summary.compositesUnlocked + " non-primes";
-};
-
-AchievementsView.prototype.renderMilestones = function () {
-  if (!this.milestonesGrid) return;
-
-  this.clearElement(this.milestonesGrid);
-  var entries = this.achievementManager.getMilestoneEntries();
-  var fragment = document.createDocumentFragment();
-
-  for (var i = 0; i < entries.length; i++) {
-    var entry = entries[i];
-    var card = document.createElement("div");
-    card.className = "achievement-milestone " +
-      (entry.unlocked ? "is-unlocked " + entry.colorClass : "is-locked");
-
-    var label = document.createElement("div");
-    label.className = "achievement-milestone-label";
-    label.textContent = entry.label;
-
-    var detail = document.createElement("div");
-    detail.className = "achievement-milestone-detail";
-    detail.textContent = entry.detail;
-
-    card.appendChild(label);
-    card.appendChild(detail);
-    fragment.appendChild(card);
+  var text = summary.tilesUnlocked + " / " + summary.tilesTotal + " tiles reached";
+  if (summary.highestTile > 0) {
+    text += " \u00b7 Highest: " + summary.highestTile;
   }
-
-  this.milestonesGrid.appendChild(fragment);
+  this.summaryEl.textContent = text;
 };
 
-AchievementsView.prototype.renderPrimes = function () {
-  if (!this.primesGrid) return;
+AchievementsView.prototype.renderTilesReached = function () {
+  if (!this.tilesGrid) return;
 
-  this.clearElement(this.primesGrid);
-  var data = this.achievementManager.getPrimeGridEntries();
+  this.clearElement(this.tilesGrid);
+  var data = this.achievementManager.getTilesReachedEntries();
 
-  if (this.primesMeta) {
+  if (this.tilesMeta) {
     var metaText = data.unlockedCount + " / " + data.totalCount;
-    if (data.limit > AchievementManager.BASE_PRIME_LIMIT) {
+    if (data.limit > AchievementManager.BASE_TILE_LIMIT) {
       metaText += " (up to " + data.limit + ")";
-    } else {
-      metaText += " (up to 100)";
     }
-    this.primesMeta.textContent = metaText;
+    this.tilesMeta.textContent = metaText;
   }
 
   var fragment = document.createDocumentFragment();
@@ -172,42 +137,5 @@ AchievementsView.prototype.renderPrimes = function () {
     fragment.appendChild(cell);
   }
 
-  this.primesGrid.appendChild(fragment);
-};
-
-AchievementsView.prototype.renderComposites = function () {
-  if (!this.compositesGrid) return;
-
-  this.clearElement(this.compositesGrid);
-  var data = this.achievementManager.getCompositeGridEntries();
-
-  if (this.compositesMeta) {
-    this.compositesMeta.textContent = data.unlockedCount === 0
-      ? "None yet"
-      : data.unlockedCount + " unlocked";
-  }
-
-  if (data.items.length === 0) {
-    var empty = document.createElement("p");
-    empty.className = "achievements-empty";
-    empty.textContent = "Merge matching tiles to unlock non-prime numbers (4, 6, 8, \u2026).";
-    this.compositesGrid.appendChild(empty);
-    return;
-  }
-
-  var fragment = document.createDocumentFragment();
-  for (var i = 0; i < data.items.length; i++) {
-    var item = data.items[i];
-    var cell = document.createElement("div");
-    var classes = ["achievement-cell", "is-unlocked", item.colorClass];
-
-    var dClass = this.digitClass(item.value);
-    if (dClass) classes.push(dClass);
-
-    cell.className = classes.join(" ");
-    cell.textContent = item.value;
-    fragment.appendChild(cell);
-  }
-
-  this.compositesGrid.appendChild(fragment);
+  this.tilesGrid.appendChild(fragment);
 };

@@ -331,72 +331,100 @@ hr {
   -moz-transition-property: -moz-transform;
   transition-property: transform;
 
-  // Tile color classes (remapped for 2039 prime/composite rules)
-  &.tile-color-base .tile-inner {
-    background: var(--tile-bg);
+  // Tile color classes (Fibonacci progression starting at 1)
+  &.tile-color-f1 .tile-inner {
+    background: var(--tile-f1-bg);
     color: var(--tile-text);
   }
 
-  &.tile-color-low .tile-inner {
-    background: var(--tile-low-bg);
+  &.tile-color-f2 .tile-inner {
+    background: var(--tile-f2-bg);
     color: var(--tile-text);
   }
 
-  &.tile-color-composite .tile-inner {
+  &.tile-color-f3 .tile-inner {
     color: $bright-text-color;
-    background: var(--tile-composite-bg);
-    box-shadow: var(--tile-composite-shadow);
+    background: var(--tile-f3-bg);
   }
 
-  &.tile-color-p1 .tile-inner {
+  &.tile-color-f4 .tile-inner {
     color: $bright-text-color;
-    background: var(--tile-p1-bg);
+    background: var(--tile-f4-bg);
   }
 
-  &.tile-color-p2 .tile-inner {
+  &.tile-color-f5 .tile-inner {
     color: $bright-text-color;
-    background: var(--tile-p2-bg);
+    background: var(--tile-f5-bg);
   }
 
-  &.tile-color-p3 .tile-inner {
+  &.tile-color-f6 .tile-inner {
     color: $bright-text-color;
-    background: var(--tile-p3-bg);
+    background: var(--tile-f6-bg);
   }
 
-  &.tile-color-p4 .tile-inner {
+  &.tile-color-f7 .tile-inner {
     color: $bright-text-color;
-    background: var(--tile-p4-bg);
-    box-shadow: var(--tile-p4-shadow);
+    background: var(--tile-f7-bg);
+    box-shadow: var(--tile-f7-shadow);
   }
 
-  &.tile-color-p5 .tile-inner {
+  &.tile-color-f8 .tile-inner {
     color: $bright-text-color;
-    background: var(--tile-p5-bg);
-    box-shadow: var(--tile-p5-shadow);
+    background: var(--tile-f8-bg);
+    box-shadow: var(--tile-f8-shadow);
   }
 
-  &.tile-color-p6 .tile-inner {
+  &.tile-color-f9 .tile-inner {
     color: $bright-text-color;
-    background: var(--tile-p6-bg);
-    box-shadow: var(--tile-p6-shadow);
+    background: var(--tile-f9-bg);
   }
 
-  &.tile-color-p7 .tile-inner {
+  &.tile-color-f10 .tile-inner {
     color: $bright-text-color;
-    background: var(--tile-p7-bg);
-    box-shadow: var(--tile-p7-shadow);
+    background: var(--tile-f10-bg);
   }
 
-  &.tile-color-p8 .tile-inner {
+  &.tile-color-f11 .tile-inner {
     color: $bright-text-color;
-    background: var(--tile-p8-bg);
-    box-shadow: var(--tile-p8-shadow);
+    background: var(--tile-f11-bg);
+  }
+
+  &.tile-color-f12 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-f12-bg);
+  }
+
+  &.tile-color-f13 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-f13-bg);
+  }
+
+  &.tile-color-f14 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-f14-bg);
+  }
+
+  &.tile-color-f15 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-f15-bg);
+  }
+
+  &.tile-color-f16 .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-f16-bg);
+    box-shadow: var(--tile-f16-shadow);
   }
 
   &.tile-color-win .tile-inner {
     color: $bright-text-color;
     background: var(--tile-win-bg);
     box-shadow: var(--tile-win-shadow);
+  }
+
+  &.tile-color-super .tile-inner {
+    color: $bright-text-color;
+    background: var(--tile-super-bg);
+    box-shadow: var(--tile-super-shadow);
   }
 }
 
@@ -549,24 +577,29 @@ hr {
   --message-bg: rgba(238, 228, 218, 0.5);
   --tile-bg: #eee4da;
   --tile-text: #776e65;
-  --tile-low-bg: #ede0c8;
-  --tile-composite-bg: #3c3a32;
-  --tile-composite-shadow: none;
-  --tile-p1-bg: #f2b179;
-  --tile-p2-bg: #f59563;
-  --tile-p3-bg: #f67c5f;
-  --tile-p4-bg: #edcf72;
-  --tile-p4-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.2381), inset 0 0 0 1px rgba(255, 255, 255, 0.14286);
-  --tile-p5-bg: #edcc61;
-  --tile-p5-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.31746), inset 0 0 0 1px rgba(255, 255, 255, 0.19048);
-  --tile-p6-bg: #edc850;
-  --tile-p6-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.39683), inset 0 0 0 1px rgba(255, 255, 255, 0.2381);
-  --tile-p7-bg: #edc53f;
-  --tile-p7-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.47619), inset 0 0 0 1px rgba(255, 255, 255, 0.28571);
-  --tile-p8-bg: #edc22e;
-  --tile-p8-shadow: 0 0 30px 10px rgba(243, 215, 116, 0.55556), inset 0 0 0 1px rgba(255, 255, 255, 0.33333);
-  --tile-win-bg: #f65e3b;
-  --tile-win-shadow: none;
+  --tile-f1-bg: #eee4da;
+  --tile-f2-bg: #ede0c8;
+  --tile-f3-bg: #f2b179;
+  --tile-f4-bg: #f59563;
+  --tile-f5-bg: #f67c5f;
+  --tile-f6-bg: #c9303e;
+  --tile-f7-bg: #edcf72;
+  --tile-f7-shadow: 0 0 24px 8px rgba(243, 215, 116, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  --tile-f8-bg: #edc22e;
+  --tile-f8-shadow: 0 0 26px 8px rgba(243, 215, 116, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  --tile-f9-bg: #94ad45;
+  --tile-f10-bg: #4ea368;
+  --tile-f11-bg: #349690;
+  --tile-f12-bg: #4082bc;
+  --tile-f13-bg: #5564b8;
+  --tile-f14-bg: #8358ab;
+  --tile-f15-bg: #b04c94;
+  --tile-f16-bg: #cf4268;
+  --tile-f16-shadow: 0 0 24px 8px rgba(207, 66, 104, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  --tile-win-bg: #d93829;
+  --tile-win-shadow: 0 0 30px 10px rgba(217, 56, 41, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  --tile-super-bg: #3c3a32;
+  --tile-super-shadow: 0 0 24px 6px rgba(60, 58, 50, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   --hint-bg: #3c3a32;
   --hint-text: #f9f6f2;
   --hint-muted: #cdc1b4;
@@ -597,24 +630,29 @@ html[data-theme="dark"] {
   --message-bg: rgba(18, 18, 19, 0.72);
   --tile-bg: #4a4a4e;
   --tile-text: #f2ede8;
-  --tile-low-bg: #63584b;
-  --tile-composite-bg: #364659;
-  --tile-composite-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  --tile-p1-bg: #a66e46;
-  --tile-p2-bg: #b35c38;
-  --tile-p3-bg: #b84a39;
-  --tile-p4-bg: #876c34;
-  --tile-p4-shadow: 0 0 18px 4px rgba(196, 154, 62, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --tile-p5-bg: #987730;
-  --tile-p5-shadow: 0 0 20px 5px rgba(204, 158, 56, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
-  --tile-p6-bg: #a9812b;
-  --tile-p6-shadow: 0 0 22px 6px rgba(212, 162, 48, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.13);
-  --tile-p7-bg: #ba8c25;
-  --tile-p7-shadow: 0 0 24px 7px rgba(220, 166, 40, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  --tile-p8-bg: #cb961f;
-  --tile-p8-shadow: 0 0 26px 8px rgba(228, 172, 34, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.20);
-  --tile-win-bg: #b8322a;
-  --tile-win-shadow: 0 0 24px 6px rgba(196, 58, 48, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  --tile-f1-bg: #4a4a4e;
+  --tile-f2-bg: #63584b;
+  --tile-f3-bg: #a66e46;
+  --tile-f4-bg: #b35c38;
+  --tile-f5-bg: #b84a39;
+  --tile-f6-bg: #8c1d2c;
+  --tile-f7-bg: #9a7c32;
+  --tile-f7-shadow: 0 0 18px 4px rgba(196, 154, 62, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --tile-f8-bg: #b88c1e;
+  --tile-f8-shadow: 0 0 22px 6px rgba(220, 166, 40, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  --tile-f9-bg: #617332;
+  --tile-f10-bg: #2f784a;
+  --tile-f11-bg: #246f6b;
+  --tile-f12-bg: #2b5f8f;
+  --tile-f13-bg: #3d4a94;
+  --tile-f14-bg: #654087;
+  --tile-f15-bg: #87366f;
+  --tile-f16-bg: #9e2f50;
+  --tile-f16-shadow: 0 0 20px 5px rgba(196, 58, 102, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --tile-win-bg: #c42b23;
+  --tile-win-shadow: 0 0 26px 7px rgba(217, 56, 41, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  --tile-super-bg: #2d3b4e;
+  --tile-super-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
   --hint-bg: #2c2c30;
   --hint-text: #f2ede8;
   --hint-muted: #b5afa8;
@@ -646,24 +684,29 @@ html[data-theme="dark"] {
     --message-bg: rgba(18, 18, 19, 0.72);
     --tile-bg: #4a4a4e;
     --tile-text: #f2ede8;
-    --tile-low-bg: #63584b;
-    --tile-composite-bg: #364659;
-    --tile-composite-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-    --tile-p1-bg: #a66e46;
-    --tile-p2-bg: #b35c38;
-    --tile-p3-bg: #b84a39;
-    --tile-p4-bg: #876c34;
-    --tile-p4-shadow: 0 0 18px 4px rgba(196, 154, 62, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-    --tile-p5-bg: #987730;
-    --tile-p5-shadow: 0 0 20px 5px rgba(204, 158, 56, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
-    --tile-p6-bg: #a9812b;
-    --tile-p6-shadow: 0 0 22px 6px rgba(212, 162, 48, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.13);
-    --tile-p7-bg: #ba8c25;
-    --tile-p7-shadow: 0 0 24px 7px rgba(220, 166, 40, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-    --tile-p8-bg: #cb961f;
-    --tile-p8-shadow: 0 0 26px 8px rgba(228, 172, 34, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.20);
-    --tile-win-bg: #b8322a;
-    --tile-win-shadow: 0 0 24px 6px rgba(196, 58, 48, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    --tile-f1-bg: #4a4a4e;
+    --tile-f2-bg: #63584b;
+    --tile-f3-bg: #a66e46;
+    --tile-f4-bg: #b35c38;
+    --tile-f5-bg: #b84a39;
+    --tile-f6-bg: #8c1d2c;
+    --tile-f7-bg: #9a7c32;
+    --tile-f7-shadow: 0 0 18px 4px rgba(196, 154, 62, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    --tile-f8-bg: #b88c1e;
+    --tile-f8-shadow: 0 0 22px 6px rgba(220, 166, 40, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    --tile-f9-bg: #617332;
+    --tile-f10-bg: #2f784a;
+    --tile-f11-bg: #246f6b;
+    --tile-f12-bg: #2b5f8f;
+    --tile-f13-bg: #3d4a94;
+    --tile-f14-bg: #654087;
+    --tile-f15-bg: #87366f;
+    --tile-f16-bg: #9e2f50;
+    --tile-f16-shadow: 0 0 20px 5px rgba(196, 58, 102, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    --tile-win-bg: #c42b23;
+    --tile-win-shadow: 0 0 26px 7px rgba(217, 56, 41, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    --tile-super-bg: #2d3b4e;
+    --tile-super-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
     --hint-bg: #2c2c30;
     --hint-text: #f2ede8;
     --hint-muted: #b5afa8;
@@ -748,8 +791,8 @@ hr {
   left: 0;
   z-index: 50;
   pointer-events: none;
-  min-width: 198px;
-  padding: 12px 18px;
+  max-width: calc(100% - 16px);
+  padding: 10px 16px;
   border-radius: 8px;
   box-sizing: border-box;
   background: var(--hint-bg);
@@ -757,7 +800,7 @@ hr {
   border: 1px solid var(--hint-border);
   box-shadow: var(--hint-shadow);
   font-variant-numeric: tabular-nums;
-  text-align: left;
+  text-align: center;
   opacity: 0;
   visibility: hidden;
   transform: translateY(4px) scale(0.96);
@@ -797,61 +840,21 @@ hr {
   }
 }
 
-.prime-hint-title {
-  font-size: 16px;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--hint-muted);
-  margin-bottom: 8px;
-  line-height: 1.2;
-}
-
-.prime-hint-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.prime-hint-item {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+.prime-hint-sequence {
   font-size: 22px;
   line-height: 1.3;
   white-space: nowrap;
 }
 
-.prime-hint-prime {
-  font-weight: bold;
-  color: var(--hint-text);
-}
-
-.prime-hint-add {
+.prime-hint-num,
+.prime-hint-sep {
+  font-weight: normal;
   color: var(--hint-muted);
 }
 
-.prime-hint-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-  background: var(--tile-bg);
-
-  &.tile-color-base { background: var(--tile-bg); }
-  &.tile-color-low  { background: var(--tile-low-bg); }
-  &.tile-color-p1   { background: var(--tile-p1-bg); }
-  &.tile-color-p2   { background: var(--tile-p2-bg); }
-  &.tile-color-p3   { background: var(--tile-p3-bg); }
-  &.tile-color-p4   { background: var(--tile-p4-bg); }
-  &.tile-color-p5   { background: var(--tile-p5-bg); }
-  &.tile-color-p6   { background: var(--tile-p6-bg); }
-  &.tile-color-p7   { background: var(--tile-p7-bg); }
-  &.tile-color-p8   { background: var(--tile-p8-bg); }
-  &.tile-color-win  { background: var(--tile-win-bg); }
+.prime-hint-current {
+  font-weight: bold;
+  color: var(--hint-text);
 }
 
 .game-controls {
@@ -1184,12 +1187,12 @@ hr {
 
 .achievements-number-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px;
 }
 
 .achievement-cell {
-  height: 44px;
+  height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1239,71 +1242,99 @@ hr {
 .achievement-float,
 .achievement-milestone.is-unlocked,
 .achievement-cell.is-unlocked {
-  &.tile-color-base {
-    background: var(--tile-bg);
+  &.tile-color-f1 {
+    background: var(--tile-f1-bg);
     color: var(--tile-text);
   }
 
-  &.tile-color-low {
-    background: var(--tile-low-bg);
+  &.tile-color-f2 {
+    background: var(--tile-f2-bg);
     color: var(--tile-text);
   }
 
-  &.tile-color-composite {
-    background: var(--tile-composite-bg);
-    color: $bright-text-color;
-    box-shadow: var(--tile-composite-shadow);
-  }
-
-  &.tile-color-p1 {
-    background: var(--tile-p1-bg);
+  &.tile-color-f3 {
+    background: var(--tile-f3-bg);
     color: $bright-text-color;
   }
 
-  &.tile-color-p2 {
-    background: var(--tile-p2-bg);
+  &.tile-color-f4 {
+    background: var(--tile-f4-bg);
     color: $bright-text-color;
   }
 
-  &.tile-color-p3 {
-    background: var(--tile-p3-bg);
+  &.tile-color-f5 {
+    background: var(--tile-f5-bg);
     color: $bright-text-color;
   }
 
-  &.tile-color-p4 {
-    background: var(--tile-p4-bg);
+  &.tile-color-f6 {
+    background: var(--tile-f6-bg);
+    color: $bright-text-color;
+  }
+
+  &.tile-color-f7 {
+    background: var(--tile-f7-bg);
     color: $bright-text-color;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   }
 
-  &.tile-color-p5 {
-    background: var(--tile-p5-bg);
+  &.tile-color-f8 {
+    background: var(--tile-f8-bg);
+    color: $bright-text-color;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+
+  &.tile-color-f9 {
+    background: var(--tile-f9-bg);
+    color: $bright-text-color;
+  }
+
+  &.tile-color-f10 {
+    background: var(--tile-f10-bg);
+    color: $bright-text-color;
+  }
+
+  &.tile-color-f11 {
+    background: var(--tile-f11-bg);
+    color: $bright-text-color;
+  }
+
+  &.tile-color-f12 {
+    background: var(--tile-f12-bg);
+    color: $bright-text-color;
+  }
+
+  &.tile-color-f13 {
+    background: var(--tile-f13-bg);
+    color: $bright-text-color;
+  }
+
+  &.tile-color-f14 {
+    background: var(--tile-f14-bg);
+    color: $bright-text-color;
+  }
+
+  &.tile-color-f15 {
+    background: var(--tile-f15-bg);
+    color: $bright-text-color;
+  }
+
+  &.tile-color-f16 {
+    background: var(--tile-f16-bg);
     color: $bright-text-color;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-  }
-
-  &.tile-color-p6 {
-    background: var(--tile-p6-bg);
-    color: $bright-text-color;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
-  }
-
-  &.tile-color-p7 {
-    background: var(--tile-p7-bg);
-    color: $bright-text-color;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
-  }
-
-  &.tile-color-p8 {
-    background: var(--tile-p8-bg);
-    color: $bright-text-color;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34);
   }
 
   &.tile-color-win {
     background: var(--tile-win-bg);
     color: $bright-text-color;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  }
+
+  &.tile-color-super {
+    background: var(--tile-super-bg);
+    color: $bright-text-color;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
   }
 }
 
@@ -1446,12 +1477,12 @@ hr {
   }
 
   .achievements-number-grid {
-    grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+    gap: 6px;
   }
 
   .achievement-cell {
-    height: 38px;
+    height: 42px;
     font-size: 15px;
 
     &.cell-digits-3 {
@@ -1468,26 +1499,10 @@ hr {
   }
 
   .prime-hint {
-    min-width: 176px;
-    padding: 10px 15px;
+    padding: 8px 12px;
   }
 
-  .prime-hint-title {
-    font-size: 15px;
-    margin-bottom: 6px;
-  }
-
-  .prime-hint-list {
-    gap: 4px;
-  }
-
-  .prime-hint-item {
-    font-size: 19px;
-    gap: 8px;
-  }
-
-  .prime-hint-dot {
-    width: 10px;
-    height: 10px;
+  .prime-hint-sequence {
+    font-size: 16px;
   }
 }

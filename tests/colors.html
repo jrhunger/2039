@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>2584 — Light &amp; Dark Tile Color Comparison</title>
+
+  <link href="../style/main.css" rel="stylesheet" type="text/css">
+  <script>
+    (function () {
+      try {
+        var theme = window.localStorage.getItem("theme");
+        if (theme === "dark" || theme === "light") {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    .wide-container {
+      width: 960px;
+      max-width: calc(100% - 32px);
+      margin: 0 auto;
+    }
+
+    .compare-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .compare-header h1.title {
+      float: none;
+      font-size: 52px;
+      line-height: 1.05;
+    }
+
+    .compare-nav {
+      margin: 6px 0 0;
+      font-size: 15px;
+    }
+
+    .compare-header .game-controls {
+      float: none;
+      width: auto;
+      min-width: 140px;
+    }
+
+    .section-heading {
+      margin: 30px 0 12px;
+      font-size: 15px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--achievement-muted);
+    }
+
+    .side-by-side {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .theme-panel {
+      background: var(--bg-color);
+      color: var(--text-color);
+      border: 1px solid var(--hr-color);
+      border-radius: 8px;
+      padding: 18px;
+      box-sizing: border-box;
+    }
+
+    .theme-panel-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .theme-panel-sub {
+      font-size: 12px;
+      font-weight: normal;
+      color: var(--achievement-muted);
+    }
+
+    .tile-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+      border-radius: 6px;
+      background: var(--board-bg);
+    }
+
+    .swatch-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      user-select: text;
+    }
+
+    .swatch-tile-value {
+      font-size: 32px;
+      line-height: 1.1;
+    }
+
+    .swatch-tile.digits-3 .swatch-tile-value { font-size: 26px; }
+    .swatch-tile.digits-4 .swatch-tile-value { font-size: 21px; }
+    .swatch-tile.digits-5 .swatch-tile-value { font-size: 17px; }
+
+    .swatch-tile-hex {
+      margin-top: 4px;
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: normal;
+      opacity: 0.85;
+    }
+
+    .swatch-tile.tile-color-f1    { background: var(--tile-f1-bg);  color: var(--tile-text); }
+    .swatch-tile.tile-color-f2    { background: var(--tile-f2-bg);  color: var(--tile-text); }
+    .swatch-tile.tile-color-f3    { background: var(--tile-f3-bg);  color: #f9f6f2; }
+    .swatch-tile.tile-color-f4    { background: var(--tile-f4-bg);  color: #f9f6f2; }
+    .swatch-tile.tile-color-f5    { background: var(--tile-f5-bg);  color: #f9f6f2; }
+    .swatch-tile.tile-color-f6    { background: var(--tile-f6-bg);  color: #f9f6f2; }
+    .swatch-tile.tile-color-f7    { background: var(--tile-f7-bg);  color: #f9f6f2; box-shadow: var(--tile-f7-shadow); }
+    .swatch-tile.tile-color-f8    { background: var(--tile-f8-bg);  color: #f9f6f2; box-shadow: var(--tile-f8-shadow); }
+    .swatch-tile.tile-color-f9    { background: var(--tile-f9-bg);  color: #f9f6f2; }
+    .swatch-tile.tile-color-f10   { background: var(--tile-f10-bg); color: #f9f6f2; }
+    .swatch-tile.tile-color-f11   { background: var(--tile-f11-bg); color: #f9f6f2; }
+    .swatch-tile.tile-color-f12   { background: var(--tile-f12-bg); color: #f9f6f2; }
+    .swatch-tile.tile-color-f13   { background: var(--tile-f13-bg); color: #f9f6f2; }
+    .swatch-tile.tile-color-f14   { background: var(--tile-f14-bg); color: #f9f6f2; }
+    .swatch-tile.tile-color-f15   { background: var(--tile-f15-bg); color: #f9f6f2; }
+    .swatch-tile.tile-color-f16   { background: var(--tile-f16-bg); color: #f9f6f2; box-shadow: var(--tile-f16-shadow); }
+    .swatch-tile.tile-color-win   { background: var(--tile-win-bg); color: #f9f6f2; box-shadow: var(--tile-win-shadow); }
+    .swatch-tile.tile-color-super { background: var(--tile-super-bg); color: #f9f6f2; box-shadow: var(--tile-super-shadow); }
+
+    .pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pair-card {
+      background: var(--board-bg);
+      border-radius: 5px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .pair-tile {
+      height: 52px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pair-tile.digits-4 { font-size: 16px; }
+    .pair-tile.digits-5 { font-size: 13px; }
+
+    .color-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .color-table th,
+    .color-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--hr-color);
+      text-align: left;
+    }
+
+    .color-table th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--achievement-muted);
+    }
+
+    .table-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 56px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 3px;
+      font-weight: bold;
+      font-size: 14px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .mono {
+      font-family: monospace;
+      font-size: 13px;
+    }
+
+    @media screen and (max-width: 820px) {
+      .side-by-side {
+        grid-template-columns: 1fr;
+      }
+
+      .pairs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media screen and (max-width: 520px) {
+      .compare-header h1.title {
+        font-size: 32px;
+      }
+
+      .swatch-tile-value { font-size: 22px; }
+      .swatch-tile.digits-3 .swatch-tile-value { font-size: 18px; }
+      .swatch-tile.digits-4 .swatch-tile-value { font-size: 15px; }
+      .swatch-tile-hex { font-size: 9px; }
+
+      .color-table th:nth-child(2),
+      .color-table td:nth-child(2) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wide-container">
+    <div class="compare-header">
+      <div>
+        <h1 class="title">2584 Colors</h1>
+        <p class="compare-nav">
+          All Fibonacci tile colors in Light &amp; Dark Mode side by side &middot;
+          <a href="../index.html">Back to 2584</a> &middot;
+          <a href="achievements.html">Logic &amp; Achievements Tests</a>
+        </p>
+      </div>
+      <div class="game-controls">
+        <button type="button" class="theme-toggle" aria-pressed="false">Dark Mode</button>
+      </div>
+    </div>
+
+    <h2 class="section-heading">All Tiles (Light vs. Dark)</h2>
+    <div class="side-by-side">
+      <div class="theme-panel" id="panel-light">
+        <div class="theme-panel-title">
+          <span>Light Mode</span>
+          <span class="theme-panel-sub">1 &rarr; 2584 + super</span>
+        </div>
+        <div class="tile-board" id="board-light"></div>
+      </div>
+
+      <div class="theme-panel" id="panel-dark">
+        <div class="theme-panel-title">
+          <span>Dark Mode</span>
+          <span class="theme-panel-sub">1 &rarr; 2584 + super</span>
+        </div>
+        <div class="tile-board" id="board-dark"></div>
+      </div>
+    </div>
+
+    <h2 class="section-heading">Adjacent Merge Pairs (Visual Separation Check)</h2>
+    <div class="side-by-side">
+      <div class="theme-panel" id="pairs-panel-light">
+        <div class="theme-panel-title">
+          <span>Light Mode Pairs</span>
+          <span class="theme-panel-sub">Every mergeable pair side by side</span>
+        </div>
+        <div class="pairs-grid" id="pairs-light"></div>
+      </div>
+
+      <div class="theme-panel" id="pairs-panel-dark">
+        <div class="theme-panel-title">
+          <span>Dark Mode Pairs</span>
+          <span class="theme-panel-sub">Every mergeable pair side by side</span>
+        </div>
+        <div class="pairs-grid" id="pairs-dark"></div>
+      </div>
+    </div>
+
+    <h2 class="section-heading">Color Reference Table</h2>
+    <table class="color-table">
+      <thead>
+        <tr>
+          <th>Tile</th>
+          <th>Class / Variable</th>
+          <th>Light Mode</th>
+          <th>Dark Mode</th>
+        </tr>
+      </thead>
+      <tbody id="color-table-body"></tbody>
+    </table>
+  </div>
+
+  <script src="../js/local_storage_manager.js"></script>
+  <script src="../js/game_manager.js"></script>
+  <script src="../js/achievement_manager.js"></script>
+  <script src="../js/theme_manager.js"></script>
+  <script>
+    window.requestAnimationFrame(function () {
+      new ThemeManager(LocalStorageManager);
+
+      var TILES = [
+        { value: 1,     cls: "tile-color-f1",    bgVar: "--tile-f1-bg" },
+        { value: 2,     cls: "tile-color-f2",    bgVar: "--tile-f2-bg" },
+        { value: 3,     cls: "tile-color-f3",    bgVar: "--tile-f3-bg" },
+        { value: 5,     cls: "tile-color-f4",    bgVar: "--tile-f4-bg" },
+        { value: 8,     cls: "tile-color-f5",    bgVar: "--tile-f5-bg" },
+        { value: 13,    cls: "tile-color-f6",    bgVar: "--tile-f6-bg" },
+        { value: 21,    cls: "tile-color-f7",    bgVar: "--tile-f7-bg" },
+        { value: 34,    cls: "tile-color-f8",    bgVar: "--tile-f8-bg" },
+        { value: 55,    cls: "tile-color-f9",    bgVar: "--tile-f9-bg" },
+        { value: 89,    cls: "tile-color-f10",   bgVar: "--tile-f10-bg" },
+        { value: 144,   cls: "tile-color-f11",   bgVar: "--tile-f11-bg" },
+        { value: 233,   cls: "tile-color-f12",   bgVar: "--tile-f12-bg" },
+        { value: 377,   cls: "tile-color-f13",   bgVar: "--tile-f13-bg" },
+        { value: 610,   cls: "tile-color-f14",   bgVar: "--tile-f14-bg" },
+        { value: 987,   cls: "tile-color-f15",   bgVar: "--tile-f15-bg" },
+        { value: 1597,  cls: "tile-color-f16",   bgVar: "--tile-f16-bg" },
+        { value: 2584,  cls: "tile-color-win",   bgVar: "--tile-win-bg" },
+        { value: 4181,  cls: "tile-color-super", bgVar: "--tile-super-bg" }
+      ];
+
+      var THEME_VARS = [
+        "--bg-color", "--text-color", "--hr-color", "--board-bg",
+        "--achievement-muted", "--tile-bg", "--tile-text",
+        "--tile-f1-bg", "--tile-f2-bg", "--tile-f3-bg", "--tile-f4-bg",
+        "--tile-f5-bg", "--tile-f6-bg", "--tile-f7-bg", "--tile-f7-shadow",
+        "--tile-f8-bg", "--tile-f8-shadow", "--tile-f9-bg", "--tile-f10-bg",
+        "--tile-f11-bg", "--tile-f12-bg", "--tile-f13-bg", "--tile-f14-bg",
+        "--tile-f15-bg", "--tile-f16-bg", "--tile-f16-shadow",
+        "--tile-win-bg", "--tile-win-shadow", "--tile-super-bg", "--tile-super-shadow"
+      ];
+
+      function readThemeVars(theme) {
+        var root = document.documentElement;
+        var prev = root.getAttribute("data-theme");
+        root.setAttribute("data-theme", theme);
+        var cs = window.getComputedStyle(root);
+        var out = {};
+        for (var i = 0; i < THEME_VARS.length; i++) {
+          out[THEME_VARS[i]] = cs.getPropertyValue(THEME_VARS[i]).trim();
+        }
+        if (prev !== null) {
+          root.setAttribute("data-theme", prev);
+        } else {
+          root.removeAttribute("data-theme");
+        }
+        return out;
+      }
+
+      function applyThemeVars(el, vars) {
+        for (var i = 0; i < THEME_VARS.length; i++) {
+          var name = THEME_VARS[i];
+          if (vars[name]) {
+            el.style.setProperty(name, vars[name]);
+          }
+        }
+      }
+
+      function digitClass(val) {
+        if (val >= 10000) return "digits-5";
+        if (val >= 1000) return "digits-4";
+        if (val >= 100) return "digits-3";
+        return "";
+      }
+
+      var lightVars = readThemeVars("light");
+      var darkVars  = readThemeVars("dark");
+
+      applyThemeVars(document.getElementById("panel-light"), lightVars);
+      applyThemeVars(document.getElementById("panel-dark"), darkVars);
+      applyThemeVars(document.getElementById("pairs-panel-light"), lightVars);
+      applyThemeVars(document.getElementById("pairs-panel-dark"), darkVars);
+
+      function renderBoard(containerId, vars) {
+        var container = document.getElementById(containerId);
+        for (var i = 0; i < TILES.length; i++) {
+          var t = TILES[i];
+          var el = document.createElement("div");
+          el.className = "swatch-tile " + t.cls + " " + digitClass(t.value);
+
+          var valEl = document.createElement("div");
+          valEl.className = "swatch-tile-value";
+          valEl.textContent = t.value;
+
+          var hexEl = document.createElement("div");
+          hexEl.className = "swatch-tile-hex";
+          hexEl.textContent = vars[t.bgVar] || "";
+
+          el.appendChild(valEl);
+          el.appendChild(hexEl);
+          container.appendChild(el);
+        }
+      }
+
+      function renderPairs(containerId) {
+        var container = document.getElementById(containerId);
+        for (var i = 0; i < TILES.length - 1; i++) {
+          var a = TILES[i];
+          var b = TILES[i + 1];
+
+          var card = document.createElement("div");
+          card.className = "pair-card";
+          card.title = a.value + " + " + b.value + " = " + (a.value + b.value);
+
+          var elA = document.createElement("div");
+          elA.className = "pair-tile swatch-tile " + a.cls + " " + digitClass(a.value);
+          elA.textContent = a.value;
+
+          var elB = document.createElement("div");
+          elB.className = "pair-tile swatch-tile " + b.cls + " " + digitClass(b.value);
+          elB.textContent = b.value;
+
+          card.appendChild(elA);
+          card.appendChild(elB);
+          container.appendChild(card);
+        }
+      }
+
+      function renderTable() {
+        var tbody = document.getElementById("color-table-body");
+        for (var i = 0; i < TILES.length; i++) {
+          var t = TILES[i];
+          var tr = document.createElement("tr");
+
+          var tdVal = document.createElement("td");
+          tdVal.innerHTML = "<strong>" + t.value + "</strong>";
+
+          var tdCls = document.createElement("td");
+          tdCls.className = "mono";
+          tdCls.textContent = "." + t.cls + " / " + t.bgVar;
+
+          var tdLight = document.createElement("td");
+          var chipL = document.createElement("span");
+          chipL.className = "table-chip";
+          chipL.style.background = lightVars[t.bgVar];
+          chipL.style.color = (t.value <= 2) ? lightVars["--tile-text"] : "#f9f6f2";
+          chipL.textContent = t.value;
+          var hexL = document.createElement("span");
+          hexL.className = "mono";
+          hexL.textContent = lightVars[t.bgVar];
+          tdLight.appendChild(chipL);
+          tdLight.appendChild(hexL);
+
+          var tdDark = document.createElement("td");
+          var chipD = document.createElement("span");
+          chipD.className = "table-chip";
+          chipD.style.background = darkVars[t.bgVar];
+          chipD.style.color = (t.value <= 2) ? darkVars["--tile-text"] : "#f9f6f2";
+          chipD.textContent = t.value;
+          var hexD = document.createElement("span");
+          hexD.className = "mono";
+          hexD.textContent = darkVars[t.bgVar];
+          tdDark.appendChild(chipD);
+          tdDark.appendChild(hexD);
+
+          tr.appendChild(tdVal);
+          tr.appendChild(tdCls);
+          tr.appendChild(tdLight);
+          tr.appendChild(tdDark);
+          tbody.appendChild(tr);
+        }
+      }
+
+      renderBoard("board-light", lightVars);
+      renderBoard("board-dark", darkVars);
+      renderPairs("pairs-light");
+      renderPairs("pairs-dark");
+      renderTable();
+    });
+  </script>
+</body>
+</html>

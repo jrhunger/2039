@@ -19,10 +19,10 @@ window.fakeStorage = {
 };
 
 function LocalStorageManager() {
-  this.bestScoreKey     = "bestScore";
-  this.gameStateKey     = "gameState";
+  this.bestScoreKey     = "2584_bestScore";
+  this.gameStateKey     = "2584_gameState";
   this.themeKey         = "theme";
-  this.achievementsKey  = "achievements";
+  this.achievementsKey  = "2584_achievements";
 
   var supported = this.localStorageSupported();
   this.storage = supported ? window.localStorage : window.fakeStorage;
