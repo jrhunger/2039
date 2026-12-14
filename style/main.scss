@@ -1271,6 +1271,30 @@ hr {
     line-height: 1.6;
     margin-bottom: 12px;
   }
+
+  h4 {
+    margin: 4px 0 8px;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--achievement-muted);
+  }
+
+  ul, ol {
+    margin: 0 0 14px;
+    padding-left: 20px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  li {
+    margin-bottom: 6px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
 }
 
 @include smaller($mobile-threshold) {

@@ -1352,6 +1352,27 @@ hr {
   line-height: 1.6;
   margin-bottom: 12px; }
 
+.info-section h4 {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--achievement-muted); }
+
+.info-section ul,
+.info-section ol {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.6; }
+
+.info-section li {
+  margin-bottom: 6px; }
+
+.info-section li:last-child {
+  margin-bottom: 0; }
+
 @media screen and (max-width: 520px) {
   .tile.tile-digits-3 .tile-inner {
     font-size: 25px; }
