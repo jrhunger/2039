@@ -4,6 +4,7 @@ window.requestAnimationFrame(function () {
   var achievementManager = new AchievementManager(storageManager);
 
   new ThemeManager(LocalStorageManager);
+  new MenuManager();
   var gameManager = new GameManager(
     4,
     KeyboardInputManager,

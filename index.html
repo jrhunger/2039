@@ -40,12 +40,17 @@
       <div class="above-game">
         <p class="game-intro">Join the numbers and get to the <strong>2039 tile!</strong><br>(or something higher)</p>
         <div class="game-controls">
-          <a class="restart-button">New Game</a>
           <div class="achievements-button-wrap">
             <button type="button" class="achievements-button">Achievements</button>
             <div class="achievement-toast-anchor" aria-live="polite" aria-atomic="false"></div>
           </div>
-          <button type="button" class="theme-toggle" aria-pressed="false">Dark Mode</button>
+          <div class="game-menu">
+            <button type="button" class="menu-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="game-menu-dropdown">Menu</button>
+            <div id="game-menu-dropdown" class="game-menu-dropdown" hidden>
+              <button type="button" class="restart-button menu-item">New Game</button>
+              <button type="button" class="theme-toggle menu-item" aria-pressed="false">Dark Mode</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -99,6 +104,7 @@
             <li>Use your <strong>arrow keys</strong> (or swipe on mobile) to move the tiles.</li>
             <li>When two tiles with the same number touch, they <strong>merge into one!</strong></li>
             <li>Tiles also merge if they add to a <strong>prime number</strong>!</li>
+            <li>Each merge adds the <strong>new merged tile's value</strong> to your score (multiple merges in one move sum together).</li>
             <li><strong>Long-press</strong> any tile to preview the next reachable primes above it and how much you need to merge.</li>
           </ul>
         </details>
@@ -185,6 +191,7 @@
   <script src="js/achievement_manager.js"></script>
   <script src="js/achievements_view.js"></script>
   <script src="js/theme_manager.js"></script>
+  <script src="js/menu_manager.js"></script>
   <script src="js/game_manager.js"></script>
   <script src="js/application.js"></script>
 </body>
